@@ -305,9 +305,9 @@ Promise.all([load('data/atividades.json'), load('data/provas.json'), load('data/
   A = a; P = p; SPL = sp; st.sel = (P.find(x => x.prova === 'Ironman Brasil 2026') || P[P.length - 1]).data;
   const ultima = A[A.length - 1].data; AB.footer(ultima); AB.syncLabel(ultima);
   st.sel = notaveis()[0].k;
-  heroi(); meta(); diario(); drawNot(); drawProva(); stats(); semTipica(); recentes();
-  tabs('tabs-not', 'aba', () => { const l = notaveis(); if (l.length && !l.some(r => r.k === st.sel)) { st.sel = l[0].k; drawProva(); } drawNot(); }); tabs('tabs-esp', 'esp', stats); tabs('tabs-per', 'per', recentes);
+  heroi(); meta(); diario(); drawNot(); drawProva(); recentes();
+  tabs('tabs-not', 'aba', () => { const l = notaveis(); if (l.length && !l.some(r => r.k === st.sel)) { st.sel = l[0].k; drawProva(); } drawNot(); }); tabs('tabs-per', 'per', recentes);
   if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 60); }
-  let w = window.innerWidth; window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) < 40) return; w = window.innerWidth; stats(); recentes(); diario(); });
+  let w = window.innerWidth; window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) < 40) return; w = window.innerWidth; recentes(); diario(); });
 }).catch(err => { console.error(err); document.querySelectorAll('#stats .v').forEach(e => e.textContent = '!'); });
 })();
