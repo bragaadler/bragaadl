@@ -227,18 +227,20 @@ const recentes = () => {
   const rows = A.filter(r => r.data >= i0 && r.data <= i1 && (!st.tesp || r.esporte === st.tesp)).sort((x, y) => d3.descending(x.data + x.hora, y.data + y.hora));
   document.getElementById('r-t').textContent = hm(d3.sum(rows, r => r.tempo_min));
   document.getElementById('r-k').textContent = br(d3.sum(rows, r => r.dist_km), 1) + ' km';
-  const box = document.getElementById('ch-donut'); box.replaceChildren();
-  const by = d3.rollups(rows, v => ({ min: d3.sum(v, r => r.tempo_min), n: v.length }), r => r.esporte).map(([e, v]) => ({ e, ...v })).sort((x, y) => y.min - x.min);
-  if (!by.length) el('p', 'muted', 'Nenhum treino no período.', box);
-  else {
-    const S = 200, R = S / 2 - 6, tot = d3.sum(by, r => r.min), wrap = el('div', null, null, box); wrap.style.cssText = 'display:flex;gap:22px;align-items:center;flex-wrap:wrap';
-    const svg = d3.select(wrap).append('svg').attr('viewBox', `0 0 ${S} ${S}`).attr('width', S).attr('height', S).style('width', S + 'px').attr('role', 'img').attr('aria-label', 'Tempo por esporte');
+  const donut = (id, key, fmt) => {
+    const box = document.getElementById(id); box.replaceChildren();
+    const by = d3.rollups(rows, v => ({ min: d3.sum(v, r => r.tempo_min), km: d3.sum(v, r => r.dist_km || 0), n: v.length }), r => r.esporte).map(([e, v]) => ({ e, ...v })).filter(r => r[key] > 0).sort((x, y) => y[key] - x[key]);
+    if (!by.length) { el('p', 'muted', 'Nenhum treino no período.', box); return; }
+    const S = 200, R = S / 2 - 6, tot = d3.sum(by, r => r[key]), wrap = el('div', null, null, box); wrap.style.cssText = 'display:flex;gap:22px;align-items:center;flex-wrap:wrap';
+    const svg = d3.select(wrap).append('svg').attr('viewBox', `0 0 ${S} ${S}`).attr('width', S).attr('height', S).style('width', S + 'px').attr('role', 'img').attr('aria-label', id === 'ch-donut' ? 'Tempo por esporte' : 'Distância por esporte');
     const g = svg.append('g').attr('transform', `translate(${S / 2},${S / 2})`), t = tip(box);
-    g.selectAll('path').data(d3.pie().sort(null).value(r => r.min)(by)).join('path').attr('d', d3.arc().innerRadius(R * .68).outerRadius(R).padAngle(.015)).attr('fill', p => C[p.data.e]).on('mousemove', (ev, p) => mov(box, t, ev, `${p.data.e}: ${hm(p.data.min)} · ${p.data.n} sessões`)).on('mouseleave', () => t.hidden = true);
-    g.append('text').attr('text-anchor', 'middle').attr('dy', '.35em').style('fill', '#EEF1F4').style('font-size', '22px').style('font-family', 'var(--display)').text(hm(tot));
+    g.selectAll('path').data(d3.pie().sort(null).value(r => r[key])(by)).join('path').attr('d', d3.arc().innerRadius(R * .68).outerRadius(R).padAngle(.015)).attr('fill', p => C[p.data.e]).on('mousemove', (ev, p) => mov(box, t, ev, `${p.data.e}: ${fmt(p.data[key])} · ${p.data.n} sessões`)).on('mouseleave', () => t.hidden = true);
+    g.append('text').attr('text-anchor', 'middle').attr('dy', '.35em').style('fill', '#EEF1F4').style('font-size', '20px').style('font-family', 'var(--display)').text(fmt(tot));
     const lg = el('div', null, null, wrap); lg.style.cssText = 'display:flex;flex-direction:column;gap:8px';
-    by.forEach(r => { const it = el('div', 'mono', null, lg); it.style.cssText = 'font-size:11px;color:var(--mu);letter-spacing:.08em'; const i = el('i', null, null, it); i.style.cssText = `display:inline-block;width:10px;height:10px;margin-right:8px;background:${C[r.e]}`; it.append(`${r.e} · ${hm(r.min)} · ${Math.round(r.min / tot * 100)}%`); });
-  }
+    by.forEach(r => { const it = el('div', 'mono', null, lg); it.style.cssText = 'font-size:11px;color:var(--mu);letter-spacing:.08em'; const ic = el('i', null, null, it); ic.style.cssText = `display:inline-block;width:10px;height:10px;margin-right:8px;background:${C[r.e]}`; it.append(`${r.e} · ${fmt(r[key])} · ${Math.round(r[key] / tot * 100)}%`); });
+  };
+  donut('ch-donut', 'min', hm);
+  donut('ch-donut-km', 'km', v => br(v, v < 100 ? 1 : 0) + ' km');
   const list = document.getElementById('r-list'); list.replaceChildren();
   if (!rows.length) el('p', 'muted', 'Nenhum treino no período.', list);
   const DS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
