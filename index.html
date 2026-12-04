@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adler Braga · Triathlon</title>
+<meta name="description" content="Adler Braga, triatleta amador de Ananindeua (PA). Métricas de treino, provas e o caminho até o Ironman Brasil 2027.">
+<meta property="og:title" content="Adler Braga · Triathlon">
+<meta property="og:description" content="Métricas de treino, provas e o caminho até o Ironman Brasil 2027.">
+<meta property="og:image" content="assets/img/nice-chegada.jpg">
+<meta name="theme-color" content="#07090C">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="Adler Braga — início"><img class="logo" src="assets/img/logo-nav.png" alt="adlerbraga" width="117" height="32"><span class="sync"></span></a>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  <nav class="nav" aria-label="Atalhos">
+    <a href="#sobre">Sobre</a><a href="#meta">Meta 2027</a><a href="#destaques">Provas</a><a href="#treinos">Treinos</a><a href="#semana">Semana</a>
+    <span class="sep"></span><a href="ironman.html">Ironman</a><a href="nice.html">Nice</a><a href="portfolio.html">Portfólio</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero wrap" id="sobre">
+  <div class="hero-row">
+    <div class="hero-mid">
+      <h1><span class="wide l1">Adler</span> <span class="wide l2">Braga</span></h1>
+      <p class="lead">Triatleta amador</p>
+      <div class="socials" id="hero-socials"></div>
+      <div class="stats" id="stats">
+        <div class="stat"><div class="k">Atividades em <span data-k="anoh">2026</span></div><div class="wide v" data-k="n">—</div></div>
+        <div class="stat"><div class="k">Quilômetros</div><div class="wide v" data-k="km">—</div></div>
+        <div class="stat"><div class="k">Horas</div><div class="wide v" data-k="h">—</div></div>
+        <div class="stat"><div class="k">Elevação (m)</div><div class="wide v" data-k="el">—</div></div>
+      </div>
+      <div class="sbr" id="sbr"></div>
+    </div>
+    <figure class="hero-ph reveal"><div class="ph"><img src="assets/img/hero-chegada-pb.jpg" alt="Adler cruzando a linha de chegada em Nice" width="1200" height="1016" loading="eager"></div><figcaption>Mundial Ironman 70.3 · Nice 2026</figcaption></figure>
+  </div>
+
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="num">01</div>
+    <h2 class="h2"><span class="wide">Quem <em>sou</em></span></h2>
+    <div class="about reveal">
+      <div>
+        <p>Sou o Adler Braga, triatleta amador de Ananindeua, no Pará. Divido as madrugadas entre a piscina, o rolo e a rua, e registro tudo no Strava desde <span data-k="desde">2020</span>.</p>
+        <p>Nesse caminho vieram dois Ironman Brasil, o Mundial de Ironman 70.3 em Nice e títulos gerais na Copa Norte de Triathlon. A próxima meta é baixar de 9:43 para 9:10 no Ironman Brasil 2027, em Florianópolis — e correr mais provas de rua no caminho.</p>
+        <p class="muted">Este site junta todos os meus treinos e provas — os números se atualizam sozinhos a partir do Strava.</p>
+      </div>
+      <div class="facts">
+        <div style="grid-column:1/-1"><div class="lbl">Categoria</div><div class="v">M35–39</div></div>
+        <div><div class="lbl">Ironman</div><div class="v lime">9:43:41</div></div>
+        <div><div class="lbl">Melhor 70.3</div><div class="v lime">4:37:48</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="meta">
+  <div class="wrap">
+    <div class="num">02</div>
+    <h2 class="h2"><span class="wide">Meta <em>2027</em></span></h2>
+    <div class="goal-big reveal"><div class="wide v c">9:10</div><span class="lbl">Ironman Brasil · Florianópolis · 13 de junho de 2027</span></div>
+    <div class="card reveal">
+      <div class="tw" style="max-height:none">
+      <table class="cmp" aria-label="Comparação 2026 x meta 2027">
+        <thead><tr><th>Parcial</th><th>IM 2026</th><th>Meta 2027</th><th>Diferença</th></tr></thead>
+        <tbody id="cmp"></tbody>
+      </table>
+      </div>
+      <div class="split-bar" id="split-bar" aria-hidden="true"></div>
+      <div class="legend" id="split-leg"></div>
+    </div>
+    <div class="kv reveal" style="margin-top:36px">
+      <div><div class="lbl">Semanas até a largada</div><div class="v" id="d-sem">—</div></div>
+      <div><div class="lbl">Horas nesta semana</div><div class="v" id="d-atual">—</div></div>
+      <div><div class="lbl">Média 4 semanas</div><div class="v" id="d-m4">—</div></div>
+      <div><div class="lbl">Desde o IM 2026</div><div class="v" id="d-tot">—</div></div>
+    </div>
+    <div class="card reveal"><div class="lbl">Diário rumo a 2027 · horas por semana desde o Ironman 2026</div><div class="chart" id="ch-diario" style="min-height:230px"></div></div>
+  </div>
+</section>
+
+<section class="sec" id="destaques">
+  <div class="wrap">
+    <div class="num">03</div>
+    <h2 class="h2"><span class="wide">Minhas <em>provas</em></span></h2>
+    <p class="sub">As 10 provas mais recentes, de triathlon e de rua. Toque numa prova para ver os tempos.</p>
+    <div class="tabs gold" role="group" aria-label="Lista" id="tabs-not">
+      <button type="button" class="tab" data-v="provas">Todas</button><button type="button" class="tab" data-v="tris">Triathlon e duathlon</button><button type="button" class="tab" data-v="rua">Corridas de rua</button>
+    </div>
+    <div class="grid2">
+      <div class="card" style="padding:0"><div class="tw" style="max-height:none"><table class="t" aria-label="Provas"><thead><tr><th>Data</th><th>Distância</th><th>Prova</th><th class="n">Tempo</th></tr></thead><tbody id="t-not"></tbody></table></div></div>
+      <div class="card" id="c-prova"></div>
+    </div>
+    <p class="muted" style="text-align:center;margin-top:18px">Os Ironman têm uma página só deles: <a href="ironman.html" style="color:var(--acc2)">ver página Ironman</a>.</p>
+  </div>
+</section>
+
+<section class="sec" id="treinos">
+  <div class="wrap">
+    <div class="num">04</div>
+    <h2 class="h2"><span class="wide">Trei<em>nos</em></span></h2>
+    <div class="tabs" role="group" aria-label="Período" id="tabs-per">
+      <button type="button" class="tab" data-v="semana">Esta semana</button><button type="button" class="tab" data-v="passada">Semana passada</button><button type="button" class="tab" data-v="mes">Este mês</button><button type="button" class="tab" data-v="60">Últimos 60 dias</button>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="kv" style="margin-bottom:16px"><div><div class="lbl">Tempo total</div><div class="v" id="r-t">—</div></div><div><div class="lbl">Distância</div><div class="v" id="r-k">—</div></div></div>
+        <div class="lbl">Tempo por esporte</div><div class="chart" style="min-height:210px" id="ch-donut"></div>
+      </div>
+      <div class="card"><div class="lbl">Treinos</div><div id="r-list"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="semana">
+  <div class="wrap">
+    <div class="num">05</div>
+    <h2 class="h2"><span class="wide">Se<em>mana</em></span></h2>
+    <div class="card" style="margin-bottom:20px"><div class="lbl" style="margin-bottom:12px">Semana atual · horas por dia (todos os esportes)</div><div id="semtip"></div><div class="legend" id="semtip-leg"></div></div>
+    <div class="lbl" style="display:block;text-align:center;margin:40px 0 16px">Estatísticas · temporadas 2025 e 2026</div>
+    <div class="tabs" role="group" aria-label="Esporte" id="tabs-esp">
+      <button type="button" class="tab" data-v="">Todos</button><button type="button" class="tab" data-v="Corrida">Corrida</button><button type="button" class="tab" data-v="Bike">Bike</button><button type="button" class="tab" data-v="Natação">Natação</button>
+    </div>
+    <div class="card"><div class="lbl">Distância por ano (km) · <span id="e-tit">geral</span></div><div class="chart" id="ch-anual"></div></div>
+  </div>
+</section>
+
+
+<section class="sec" id="parceiros">
+  <div class="wrap" style="text-align:center">
+    <div class="num">06</div>
+    <h2 class="h2"><span class="wide">Parcei<em>ros</em></span></h2>
+    <p class="sub">Espaço reservado para as marcas que caminham junto rumo ao Ironman Brasil 2027.</p>
+    <div class="partners"><div>Sua marca</div><div>Sua marca</div><div>Sua marca</div><div>Sua marca</div></div>
+    <a class="btn" href="portfolio.html#cotas" style="display:inline-block;padding:13px 24px">Ver cotas de patrocínio</a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <img class="logo" src="assets/img/logo.png" alt="adlerbraga">
+  <div class="socials"></div>
+  <div class="small">Dados do <b>Strava</b> · atualizados em <span data-upd>—</span> · Powered by Strava</div>
+</footer>
+
+<script src="assets/js/d3.min.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/home.js"></script>
+</body>
+</html>

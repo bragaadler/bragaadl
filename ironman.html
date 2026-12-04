@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ironman · Adler Braga</title>
+<meta name="description" content="Todos os Ironman do triatleta Adler Braga: parciais, recordes e evolução.">
+<meta property="og:title" content="Ironman · Adler Braga">
+<meta property="og:image" content="assets/img/tt-bike.jpg">
+<meta name="theme-color" content="#07080A">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="Adler Braga — início"><img class="logo" src="assets/img/logo-nav.png" alt="adlerbraga" width="117" height="32"><span class="sync"></span></a>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  <nav class="nav" aria-label="Atalhos">
+    <a href="index.html">Início</a><a href="index.html#sobre">Sobre</a><a href="index.html#meta">Meta 2027</a><a href="index.html#destaques">Provas</a><a href="index.html#treinos">Treinos</a><a href="index.html#semana">Semana</a>
+    <span class="sep"></span><a href="ironman.html" class="on" aria-current="page">Ironman</a><a href="nice.html">Nice</a><a href="portfolio.html">Portfólio</a>
+  </nav>
+</header>
+
+<section class="pg-hero">
+  <img class="bg" src="assets/img/tt-bike.jpg" alt="Adler na bike de contrarrelógio" style="object-position:40% 45%">
+  <div class="in">
+    <span class="lbl" style="color:#fff">Ironman · Ironman 70.3</span>
+    <h1><span class="wide">Iron</span><span class="wide">man</span></h1>
+    <p style="max-width:560px;color:#D6DAE0;margin:0">Minhas provas oficiais Ironman e Ironman 70.3: parciais, recordes e a evolução até o Ironman Brasil 2027.</p>
+  </div>
+</section>
+
+<main>
+<section class="sec" style="border-top:0">
+  <div class="wrap">
+    <div class="num">01</div>
+    <h2 class="h2"><span class="wide">Recor<em>des</em></span></h2>
+    <div class="rec rec2 reveal">
+      <div><div class="lbl">Recorde Ironman</div><div class="v" data-k="rim">—</div><div class="s" data-k="rimp">—</div></div>
+      <div><div class="lbl">Recorde Ironman 70.3</div><div class="v" data-k="r70">—</div><div class="s" data-k="r70p">—</div></div>
+    </div>
+    <div class="lbl" style="display:block;text-align:center;margin-top:44px">Evolução · tempo final de cada prova</div>
+    <div class="evo" id="evo"></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="num">02</div>
+    <h2 class="h2"><span class="wide">Iron<em>man</em></span></h2>
+    <p class="sub">3,8 km de natação · 180 km de bike · 42,2 km de corrida. Tempos oficiais.</p>
+    <div class="card" style="padding:0"><div class="tw" style="max-height:none"><table class="t" aria-label="Ironman"><thead><tr><th>Data</th><th>Prova</th><th class="n">Natação</th><th class="n">Bike</th><th class="n">Corrida</th><th class="n">Transições</th><th class="n">Total</th></tr></thead><tbody id="t-im"></tbody></table></div></div>
+    <div style="text-align:center;margin-top:22px"><a class="btn ghost" href="index.html#meta" style="display:inline-block;padding:12px 22px">Meta 2027: 9:10</a></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="num">03</div>
+    <h2 class="h2"><span class="wide">Ironman <em>70.3</em></span></h2>
+    <p class="sub">1,9 km de natação · 90 km de bike · 21,1 km de corrida. Só provas oficiais da marca Ironman.</p>
+    <div class="card" style="padding:0"><div class="tw" style="max-height:none"><table class="t" aria-label="Ironman 70.3"><thead><tr><th>Data</th><th>Prova</th><th class="n">Natação</th><th class="n">Bike</th><th class="n">Corrida</th><th class="n">Transições</th><th class="n">Total</th></tr></thead><tbody id="t-70"></tbody></table></div></div>
+    <p class="muted" style="text-align:center;margin-top:14px">Todos os tempos são oficiais.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <img class="logo" src="assets/img/logo.png" alt="adlerbraga">
+  <div class="socials"></div>
+  <div class="small">@braga.adl · <a href="index.html" style="color:var(--acc)">voltar ao início</a></div>
+</footer>
+
+<script src="assets/js/d3.min.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/ironman.js"></script>
+</body>
+</html>

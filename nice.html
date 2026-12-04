@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mundial Ironman 70.3 · Nice 2026 · Adler Braga</title>
+<meta name="description" content="Os tempos e as fotos do Adler Braga no Campeonato Mundial de Ironman 70.3 em Nice, França, 2026.">
+<meta property="og:title" content="Mundial Ironman 70.3 · Nice 2026 · Adler Braga">
+<meta property="og:image" content="assets/img/nice-negresco.jpg">
+<meta name="theme-color" content="#07090C">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="Adler Braga — início"><img class="logo" src="assets/img/logo-nav.png" alt="adlerbraga" width="117" height="32"><span class="sync"></span></a>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  <nav class="nav" aria-label="Atalhos">
+    <a href="index.html">Início</a><a href="index.html#sobre">Sobre</a><a href="index.html#meta">Meta 2027</a><a href="index.html#destaques">Provas</a><a href="index.html#treinos">Treinos</a><a href="index.html#semana">Semana</a>
+    <span class="sep"></span><a href="ironman.html">Ironman</a><a href="nice.html" class="on" aria-current="page">Nice</a><a href="portfolio.html">Portfólio</a>
+  </nav>
+</header>
+
+<section class="pg-hero">
+  <img class="bg" src="assets/img/nice-negresco.jpg" alt="Adler pedalando em frente ao Hotel Negresco, em Nice">
+  <div class="in">
+    <span class="lbl" style="color:#fff">Ironman 70.3 World Championship · 13 de setembro de 2026</span>
+    <h1><span class="wide">Mundial</span><span class="wide">Nice</span></h1>
+    <p style="max-width:560px;color:#D6DAE0;margin:0">1,9 km no Mediterrâneo, 92,8 km de montanha nos Alpes-Marítimos e 21,1 km à beira-mar.</p>
+  </div>
+</section>
+
+<main>
+<section class="sec" id="resultado" style="border-top:0">
+  <div class="wrap">
+    <div class="num">01</div>
+    <h2 class="h2"><span class="wide">Resul<em>tado</em></span></h2>
+    <div class="result reveal">
+      <div><div class="lbl" style="color:var(--cyan)">Natação</div><div class="v">33:34</div><div class="s">1,9 km · 1:46/100m</div></div>
+      <div><div class="lbl" style="color:var(--acc)">Bike</div><div class="v">3:24:56</div><div class="s">92,8 km · 27,2 km/h</div></div>
+      <div><div class="lbl" style="color:var(--white)">Corrida</div><div class="v">1:28:06</div><div class="s">21,1 km · 4:12/km</div></div>
+      <div><div class="lbl">Transições</div><div class="v">8:37</div><div class="s">T1 4:24 · T2 4:13</div></div>
+      <div class="tot"><div class="lbl">Tempo final</div><div class="v">5:35:11</div><div class="s">Oficial</div></div>
+    </div>
+    <div class="kv reveal" style="margin-top:22px">
+      <div><div class="lbl">Categoria M35–39</div><div class="v">280º <span class="mu" style="font-size:16px">/ 415</span></div></div>
+      <div><div class="lbl">Geral</div><div class="v">1.561º <span class="mu" style="font-size:16px">/ 3.148</span></div></div>
+      <div><div class="lbl">FC média · bike</div><div class="v">123 <span class="mu" style="font-size:16px">bpm</span></div></div>
+      <div><div class="lbl">FC média · corrida</div><div class="v">159 <span class="mu" style="font-size:16px">bpm</span></div></div>
+    </div>
+    <div class="split-bar" aria-hidden="true"><i style="flex:2014;background:var(--cyan)"></i><i style="flex:517;background:#5E6772"></i><i style="flex:12296;background:var(--acc)"></i><i style="flex:5286;background:var(--white)"></i></div>
+    <div class="legend"><span><i style="background:var(--cyan)"></i>Natação 10%</span><span><i style="background:#5E6772"></i>Transições 3%</span><span><i style="background:var(--acc)"></i>Bike 61%</span><span><i style="background:var(--white)"></i>Corrida 26%</span></div>
+  </div>
+</section>
+
+<section class="sec" id="percurso">
+  <div class="wrap">
+    <div class="num">02</div>
+    <h2 class="h2"><span class="wide">Perfil da <em>bike</em></span></h2>
+    <p class="sub">Altimetria registrada pelo relógio durante a prova.</p>
+    <div class="kv">
+      <div><div class="lbl">Subida acumulada</div><div class="v">1.359 m</div></div>
+      <div><div class="lbl">Ponto mais alto</div><div class="v" id="pmax">—</div></div>
+      <div><div class="lbl">Distância (relógio)</div><div class="v">93,5 km</div></div>
+      <div><div class="lbl">Velocidade média</div><div class="v">27,2 km/h</div></div>
+    </div>
+    <div class="card"><div class="chart" id="ch-perfil" style="min-height:280px"></div></div>
+  </div>
+</section>
+
+<section class="sec" id="prova">
+  <div class="wrap">
+    <div class="num">03</div>
+    <h2 class="h2"><span class="wide">A <em>prova</em></span></h2>
+    <div class="story reveal">
+      <h3>Natação · 33:34</h3>
+      <p>Largada no Mar Mediterrâneo, na Baía dos Anjos. Foram 1,9 km a 1:46/100m em mar aberto.</p>
+      <h3>Bike · 3:24:56</h3>
+      <p>O percurso sai da orla e sobe as serras dos Alpes-Marítimos, passando dos 1.000 m de altitude. O relógio marcou 1.359 m de subida. Nos 92,8 km oficiais, a média foi de 27,2 km/h, com muita subida.</p>
+      <h3>Corrida · 1:28:06</h3>
+      <p>Depois de quase três horas e meia de montanha, a meia maratona à beira-mar saiu a 4:12/km: a corrida mais rápida dele num 70.3.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="video">
+  <div class="wrap">
+    <div class="num">04</div>
+    <h2 class="h2"><span class="wide">Vlog <em>Nice</em></span></h2>
+    <p class="sub"><b style="color:var(--tx)">Mundial de Ironman 70.3 em Nice França 2026</b> · 19:15 · no meu canal do YouTube.</p>
+    <div class="video reveal" id="vlog"><button type="button" class="vplay" aria-label="Assistir ao vlog: Mundial de Ironman 70.3 em Nice França 2026"><img src="assets/img/nice-vlog-capa.jpg" alt=""><span class="pb" aria-hidden="true">▶</span></button></div>
+    <div style="text-align:center;margin-top:18px"><a class="btn ghost" href="https://www.youtube.com/watch?v=kKSnxyf7tLs" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px">Assistir no YouTube</a></div>
+  </div>
+</section>
+
+<section class="sec" id="fotos">
+  <div class="wrap">
+    <div class="num">05</div>
+    <h2 class="h2"><span class="wide">Fo<em>tos</em></span></h2>
+    <div class="gal">
+      <figure class="reveal" style="grid-column:1/-1;aspect-ratio:16/7"><img src="assets/img/nice-bike-curva.jpg" alt="Adler na serra durante o pedal" loading="lazy"><figcaption>Serra dos Alpes-Marítimos</figcaption></figure>
+      <figure class="s4 r2 reveal"><img src="assets/img/nice-bike.jpg" alt="Adler pedalando na subida" loading="lazy"><figcaption>Subida</figcaption></figure>
+      <figure class="s4 r2 reveal"><img src="assets/img/nice-corrida.jpg" alt="Adler correndo à beira-mar" loading="lazy"><figcaption>Meia maratona</figcaption></figure>
+      <figure class="s4 r2 reveal"><img src="assets/img/nice-negresco.jpg" alt="Adler passando pelo Hotel Negresco" loading="lazy" style="object-position:35% 50%"><figcaption>Promenade des Anglais</figcaption></figure>
+      <figure class="s4 r2 reveal"><img src="assets/img/nice-bike-check.jpg" alt="Adler com a bike em frente ao painel do Mundial 70.3" loading="lazy"><figcaption>Antes da prova</figcaption></figure>
+      <figure class="s4 r2 reveal"><img src="assets/img/nice-col-de-vence.jpg" alt="Adler no Col de Vence" loading="lazy"><figcaption>Reconhecendo o Col de Vence</figcaption></figure>
+      <figure class="s4 r2 reveal"><img src="assets/img/nice-placa-col.jpg" alt="Placa do Col de Vence: 9,7 km a 6,6%" loading="lazy"><figcaption>Col de Vence · 9,7 km a 6,6%</figcaption></figure>
+      <figure class="s6 r1 reveal" style="aspect-ratio:4/4"><img src="assets/img/nice-expo.jpg" alt="Adler na feira do evento" loading="lazy" style="object-position:50% 30%"><figcaption>Feira do evento</figcaption></figure>
+      <figure class="s6 r1 reveal" style="aspect-ratio:4/4"><img src="assets/img/nice-finisher.jpg" alt="Medalha, camiseta finisher e boné do Mundial 70.3" loading="lazy"><figcaption>Finisher</figcaption></figure>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <img class="logo" src="assets/img/logo.png" alt="adlerbraga">
+  <div class="socials"></div>
+  <div class="small">Tempos oficiais do Ironman · altimetria do relógio · <a href="index.html" style="color:var(--acc)">voltar ao início</a></div>
+</footer>
+
+<script src="assets/js/d3.min.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+AB.nav(); AB.reveal(); AB.footer(); AB.countdown('index.html#meta');
+document.querySelector('.vplay').addEventListener('click', () => {
+  const box = document.getElementById('vlog'), f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/kKSnxyf7tLs?rel=0&autoplay=1'; f.title = 'Mundial de Ironman 70.3 em Nice França 2026';
+  f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'; f.allowFullscreen = true;
+  box.replaceChildren(f);
+});
+AB.load('data/nice-bike-perfil.json').then(p => {
+  const box = document.getElementById('ch-perfil'); box.replaceChildren();
+  const mx = d3.max(p, d => d[1]); document.getElementById('pmax').textContent = AB.br(Math.round(mx / 10) * 10) + ' m';
+  const W = box.clientWidth || 700, H = 280, ml = 40, mb = 26, mt = 12;
+  const x = d3.scaleLinear().domain([0, d3.max(p, d => d[0])]).range([ml, W - 4]), y = d3.scaleLinear().domain([0, mx * 1.08]).nice().range([H - mb, mt]);
+  const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Perfil de altimetria do pedal');
+  const df = svg.append('defs').append('linearGradient').attr('id', 'gp').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+  df.append('stop').attr('offset', '0').attr('stop-color', '#133CA8').attr('stop-opacity', .65); df.append('stop').attr('offset', '1').attr('stop-color', '#133CA8').attr('stop-opacity', .02);
+  svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - ml - 4)).tickFormat(d => d + ' m')).call(g => { g.select('.domain').remove(); g.selectAll('line').attr('stroke', '#1B222B'); });
+  svg.append('g').attr('transform', `translate(0,${H - mb})`).call(d3.axisBottom(x).ticks(9).tickFormat(d => d + ' km')).call(g => { g.select('.domain').attr('stroke', '#2A323C'); g.selectAll('line').remove(); });
+  svg.append('path').datum(p).attr('d', d3.area().x(d => x(d[0])).y0(y(0)).y1(d => y(d[1])).curve(d3.curveMonotoneX)).attr('fill', 'url(#gp)');
+  svg.append('path').datum(p).attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1])).curve(d3.curveMonotoneX)).attr('fill', 'none').attr('stroke', '#8DB4FF').attr('stroke-width', 2);
+  const t = AB.tip(box), dot = svg.append('circle').attr('r', 4).attr('fill', '#8DB4FF').attr('opacity', 0);
+  svg.append('rect').attr('x', ml).attr('y', 0).attr('width', W - ml).attr('height', H - mb).attr('fill', 'transparent')
+    .on('mousemove', ev => { const [mx2] = d3.pointer(ev); const km = x.invert(mx2); const d = p[d3.bisector(q => q[0]).center(p, km)]; dot.attr('cx', x(d[0])).attr('cy', y(d[1])).attr('opacity', 1); AB.mov(box, t, ev, `km ${AB.br(d[0], 1)} · ${AB.br(d[1])} m`); })
+    .on('mouseleave', () => { t.hidden = true; dot.attr('opacity', 0); });
+});
+</script>
+</body>
+</html>

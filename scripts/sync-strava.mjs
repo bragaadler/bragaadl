@@ -1,0 +1,80 @@
+// Busca as atividades novas no Strava e acrescenta em data/atividades.json.
+// Roda todo dia pelo GitHub Actions (.github/workflows/sync.yml).
+// Precisa dos segredos: STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN.
+import { readFile, writeFile } from 'node:fs/promises';
+
+const FILE = new URL('../data/atividades.json', import.meta.url);
+const { STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN } = process.env;
+if (!STRAVA_CLIENT_ID || !STRAVA_CLIENT_SECRET || !STRAVA_REFRESH_TOKEN) {
+  console.error('Faltam os segredos STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET ou STRAVA_REFRESH_TOKEN.');
+  process.exit(1);
+}
+
+const ESPORTE = {
+  Run: 'Corrida', TrailRun: 'Corrida', VirtualRun: 'Corrida',
+  Ride: 'Bike', VirtualRide: 'Bike', MountainBikeRide: 'Bike', GravelRide: 'Bike', EBikeRide: 'Bike', EMountainBikeRide: 'Bike',
+  Swim: 'Natação',
+  WeightTraining: 'Força', Crossfit: 'Força', Workout: 'Força'
+};
+
+const token = async () => {
+  const r = await fetch('https://www.strava.com/oauth/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ client_id: STRAVA_CLIENT_ID, client_secret: STRAVA_CLIENT_SECRET, grant_type: 'refresh_token', refresh_token: STRAVA_REFRESH_TOKEN })
+  });
+  if (!r.ok) throw new Error('Falha ao renovar o token do Strava: ' + r.status + ' ' + await r.text());
+  const j = await r.json();
+  if (j.refresh_token && j.refresh_token !== STRAVA_REFRESH_TOKEN) console.warn('Aviso: o Strava devolveu um refresh token novo. Atualize o segredo STRAVA_REFRESH_TOKEN se a sincronização falhar.');
+  return j.access_token;
+};
+
+const linha = a => {
+  const esporte = ESPORTE[a.sport_type] || ESPORTE[a.type];
+  if (!esporte) return null;
+  const local = a.start_date_local; // "2026-12-03T05:44:08Z" (hora local marcada como Z)
+  const km = esporte === 'Força' ? 0 : (a.distance || 0) / 1000;
+  const vel = a.average_speed || 0;
+  const virtual = String(a.sport_type || '').startsWith('Virtual');
+  return {
+    id: String(a.id),
+    data: local.slice(0, 10),
+    hora: local.slice(11, 16),
+    esporte,
+    tipo: a.sport_type || a.type,
+    nome: a.name,
+    local: [a.location_city, a.location_state, a.location_country].filter(Boolean).join(', '),
+    indoor: Boolean(a.trainer || virtual || (esporte === 'Natação' && !(a.start_latlng || []).length) || esporte === 'Força'),
+    dist_km: Math.round(km * 100) / 100,
+    tempo_min: Math.round((a.moving_time || 0) / 60 * 100) / 100,
+    elev_m: Math.round(a.total_elevation_gain || 0),
+    vel_kmh: vel ? Math.round(vel * 3.6 * 100) / 100 : null,
+    pace_s: esporte === 'Corrida' && vel ? Math.round(1000 / vel) : esporte === 'Natação' && vel ? Math.round(100 / vel) : null,
+    fc_media: a.average_heartrate ? Math.round(a.average_heartrate) : null,
+    tss: null,
+    prova: a.workout_type === 1 || a.workout_type === 11
+  };
+};
+
+const main = async () => {
+  const atual = JSON.parse(await readFile(FILE, 'utf8'));
+  const ids = new Set(atual.map(r => r.id));
+  const ultima = atual.reduce((m, r) => r.data > m ? r.data : m, '2000-01-01');
+  // volta 3 dias para pegar atividades enviadas com atraso
+  const after = Math.floor(new Date(ultima + 'T00:00:00Z').getTime() / 1000) - 3 * 86400;
+  const access = await token();
+  const novas = [];
+  for (let page = 1; page < 20; page++) {
+    const r = await fetch(`https://www.strava.com/api/v3/athlete/activities?after=${after}&per_page=100&page=${page}`, { headers: { Authorization: 'Bearer ' + access } });
+    if (!r.ok) throw new Error('Falha ao listar atividades: ' + r.status + ' ' + await r.text());
+    const lote = await r.json();
+    if (!lote.length) break;
+    lote.forEach(a => { const l = linha(a); if (l && !ids.has(l.id)) { novas.push(l); ids.add(l.id); } });
+    if (lote.length < 100) break;
+  }
+  if (!novas.length) { console.log('Nenhuma atividade nova.'); return; }
+  const tudo = atual.concat(novas).sort((x, y) => (x.data + x.hora).localeCompare(y.data + y.hora));
+  await writeFile(FILE, JSON.stringify(tudo));
+  console.log(`${novas.length} atividade(s) nova(s). Total: ${tudo.length}. Mais recente: ${tudo[tudo.length - 1].data}.`);
+};
+
+main().catch(e => { console.error(e.message); process.exit(1); });
