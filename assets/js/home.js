@@ -241,8 +241,8 @@ const diario = () => {
   const rows = sem.map(k => ({ k, h: by.get(k) || 0 }));
   const prova = new Date(AB.PROVA.data);
   document.getElementById('d-sem').textContent = Math.ceil((prova - Date.now()) / 6048e5);
-  document.getElementById('d-atual').textContent = br(rows[rows.length - 1].h, 1) + ' h';
-  document.getElementById('d-m4').textContent = br(d3.mean(rows.slice(-5, -1), r => r.h), 1) + ' h';
+  document.getElementById('d-atual').textContent = hm(rows[rows.length - 1].h * 60);
+  document.getElementById('d-m4').textContent = hm(d3.mean(rows.slice(-5, -1), r => r.h) * 60);
   document.getElementById('d-tot').textContent = br(d3.sum(rows, r => r.h)) + ' h';
   const box = document.getElementById('ch-diario'); box.replaceChildren();
   const W = box.clientWidth || 600, H = 230, mb = 24, ml = 30;
@@ -269,7 +269,7 @@ const semTipica = () => {
   const tot = d3.sum(by, d => d.tot);
   const s4 = []; for (let w = 1; w <= 4; w++) { const a = new Date(seg); a.setDate(a.getDate() - 7 * w); const b = new Date(a); b.setDate(b.getDate() + 6); s4.push(d3.sum(A.filter(r => r.data >= iso(a) && r.data <= iso(b)), r => r.tempo_min) / 60); }
   const kv = el('div', 'kv', null, box); kv.style.marginBottom = '14px';
-  [['Total da semana', br(tot, 1) + ' h'], ['Média por dia (até hoje)', br(tot / Math.max(1, by.filter(d => !d.fut).length), 1) + ' h'], ['Média por semana · últimas 4', br(d3.mean(s4), 1) + ' h']].forEach(([l, v]) => { const d = el('div', null, null, kv); el('div', 'lbl', l, d); el('div', 'v', v, d); });
+  [['Total da semana', hm(tot * 60)], ['Média por dia (até hoje)', hm(tot * 60 / Math.max(1, by.filter(d => !d.fut).length))], ['Média por semana · últimas 4', hm(d3.mean(s4) * 60)]].forEach(([l, v]) => { const d = el('div', null, null, kv); el('div', 'lbl', l, d); el('div', 'v', v, d); });
   by.forEach(d => {
     const row = el('div', 'wk', null, box); const dl = el('div', 'mono', N[d.i], row); if (d.k === hj) dl.style.color = 'var(--acc2)';
     const bars = el('div', 'bars', null, row);

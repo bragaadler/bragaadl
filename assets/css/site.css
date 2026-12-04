@@ -398,3 +398,5 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .sbr-r span{display:flex;align-items:center;gap:10px;font-size:15px}
 .sbr-r i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .sbr-r b{font-weight:600;font-size:16px}
+#semtip .kv{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:600px){#semtip .kv{grid-template-columns:1fr}.kv div{padding:14px 16px}.kv .v{font-size:26px;margin-top:4px}}
