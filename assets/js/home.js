@@ -1,6 +1,6 @@
 (() => {
 const { C, AB3, br, mmss, hms, hm, sec, fmtS, dbr, iso, hoje, ritmo, dist, el, tip, mov, load } = AB;
-const st = { aba: 'provas', mais: false, sel: null, esp: '', hm: '365', per: 'semana', de: '', ate: '', lim: 40 };
+const st = { aba: 'provas', mais: false, sel: null, esp: '', hm: '365', per: 'semana', de: '', ate: '', lim: 40, tesp: '' };
 let A = [], P = [], SPL = {};
 
 AB.nav(); AB.reveal(); AB.countdown('#meta'); AB.socials(document.getElementById('hero-socials'));
@@ -224,7 +224,7 @@ const recentes = () => {
   let i0 = iso(a), i1 = iso(b);
   if (st.per === 'custom') { i0 = st.de || '0000-01-01'; i1 = st.ate || '9999-12-31'; if (i0 > i1) [i0, i1] = [i1, i0]; }
   const info = document.getElementById('f-info'); if (info) info.textContent = st.per === 'custom' ? `Período: ${st.de ? dbr(i0) : 'início'} a ${st.ate ? dbr(i1) : 'hoje'}` : '';
-  const rows = A.filter(r => r.data >= i0 && r.data <= i1).sort((x, y) => d3.descending(x.data + x.hora, y.data + y.hora));
+  const rows = A.filter(r => r.data >= i0 && r.data <= i1 && (!st.tesp || r.esporte === st.tesp)).sort((x, y) => d3.descending(x.data + x.hora, y.data + y.hora));
   document.getElementById('r-t').textContent = hm(d3.sum(rows, r => r.tempo_min));
   document.getElementById('r-k').textContent = br(d3.sum(rows, r => r.dist_km), 1) + ' km';
   const box = document.getElementById('ch-donut'); box.replaceChildren();
@@ -327,7 +327,7 @@ Promise.all([load('data/atividades.json'), load('data/provas.json'), load('data/
   const ultima = A[A.length - 1].data; AB.footer(ultima); AB.syncLabel(ultima);
   st.sel = notaveis()[0].k;
   heroi(); meta(); diario(); drawNot(); drawProva(); recentes(); stats();
-  tabs('tabs-esp', 'esp', stats); filtro(); tabs('tabs-not', 'aba', () => { const l = notaveis(); if (l.length && !l.some(r => r.k === st.sel)) { st.sel = l[0].k; drawProva(); } drawNot(); }); tabs('tabs-per', 'per', recentes);
+  tabs('tabs-esp', 'esp', stats); filtro(); tabs('tabs-tesp', 'tesp', () => { st.lim = 40; recentes(); }); tabs('tabs-not', 'aba', () => { const l = notaveis(); if (l.length && !l.some(r => r.k === st.sel)) { st.sel = l[0].k; drawProva(); } drawNot(); }); tabs('tabs-per', 'per', recentes);
   if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 60); }
   let w = window.innerWidth; window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) < 40) return; w = window.innerWidth; recentes(); diario(); stats(); });
 }).catch(err => { console.error(err); document.querySelectorAll('#stats .v').forEach(e => e.textContent = '!'); });
