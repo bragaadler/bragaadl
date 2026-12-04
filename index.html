@@ -10,7 +10,7 @@
 <meta property="og:image" content="assets/img/nice-chegada.jpg">
 <meta name="theme-color" content="#07090C">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/site.css?v=202612041945">
+<link rel="stylesheet" href="assets/css/site.css?v=202612041950">
 </head>
 <body>
 <header class="bar">
@@ -109,12 +109,19 @@
     <div class="tabs" role="group" aria-label="Período" id="tabs-per">
       <button type="button" class="tab" data-v="semana">Esta semana</button><button type="button" class="tab" data-v="passada">Semana passada</button><button type="button" class="tab" data-v="mes">Este mês</button><button type="button" class="tab" data-v="60">Últimos 60 dias</button>
     </div>
+    <div class="filtro" id="filtro">
+      <label><span>Mês</span><select id="f-mes"><option value="">—</option></select></label>
+      <label><span>Ano</span><select id="f-ano"><option value="">—</option></select></label>
+      <label><span>De</span><input type="date" id="f-de"></label>
+      <label><span>Até</span><input type="date" id="f-ate"></label>
+    </div>
+    <p class="f-info" id="f-info"></p>
     <div class="grid2">
       <div class="card">
         <div class="kv" style="margin-bottom:16px"><div><div class="lbl">Tempo total</div><div class="v" id="r-t">—</div></div><div><div class="lbl">Distância</div><div class="v" id="r-k">—</div></div></div>
         <div class="lbl">Tempo por esporte</div><div class="chart" style="min-height:210px" id="ch-donut"></div>
       </div>
-      <div class="card"><div class="lbl">Treinos</div><div id="r-list"></div></div>
+      <div class="card"><div class="lbl">Treinos · <span id="r-n">0</span></div><div id="r-list"></div><button type="button" class="btn ghost" id="r-mais" hidden style="margin-top:14px;width:100%">Mostrar mais</button></div>
     </div>
   </div>
 </section>
@@ -149,7 +156,7 @@
 </footer>
 
 <script src="assets/js/d3.min.js"></script>
-<script src="assets/js/common.js?v=202612041945"></script>
-<script src="assets/js/home.js?v=202612041945"></script>
+<script src="assets/js/common.js?v=202612041950"></script>
+<script src="assets/js/home.js?v=202612041950"></script>
 </body>
 </html>

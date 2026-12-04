@@ -1,6 +1,6 @@
 (() => {
 const { C, AB3, br, mmss, hms, hm, sec, fmtS, dbr, iso, hoje, ritmo, dist, el, tip, mov, load } = AB;
-const st = { aba: 'provas', mais: false, sel: null, esp: '', hm: '365', per: 'semana' };
+const st = { aba: 'provas', mais: false, sel: null, esp: '', hm: '365', per: 'semana', de: '', ate: '', lim: 40 };
 let A = [], P = [], SPL = {};
 
 AB.nav(); AB.reveal(); AB.countdown('#meta'); AB.socials(document.getElementById('hero-socials'));
@@ -11,6 +11,23 @@ const tabs = (id, key, cb) => {
   const sync = () => g.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(st[key]))));
   g.addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; st[key] = b.dataset.v; sync(); cb(); });
   sync();
+};
+
+// ---------- filtro de período (treinos) ----------
+const filtro = () => {
+  const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const fm = document.getElementById('f-mes'), fa = document.getElementById('f-ano'), fd = document.getElementById('f-de'), ft = document.getElementById('f-ate');
+  const meses = [...new Set(A.map(r => r.data.slice(0, 7)))].sort().reverse(), anos = [...new Set(meses.map(m => m.slice(0, 4)))];
+  meses.forEach(m => { const o = el('option', null, M[+m.slice(5) - 1] + '/' + m.slice(0, 4), fm); o.value = m; });
+  anos.forEach(y => { const o = el('option', null, y, fa); o.value = y; });
+  fd.min = ft.min = A[0].data; fd.max = ft.max = iso(hoje());
+  const tabsPer = document.getElementById('tabs-per');
+  const aplicar = (de, ate) => { st.per = 'custom'; st.de = de; st.ate = ate; st.lim = 40; tabsPer.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', 'false')); recentes(); };
+  fm.addEventListener('change', () => { if (!fm.value) return; fa.value = ''; const [y, m] = fm.value.split('-').map(Number); const fim = iso(new Date(y, m, 0, 12)); fd.value = fm.value + '-01'; ft.value = fim; aplicar(fm.value + '-01', fim); });
+  fa.addEventListener('change', () => { if (!fa.value) return; fm.value = ''; fd.value = fa.value + '-01-01'; ft.value = fa.value + '-12-31'; aplicar(fa.value + '-01-01', fa.value + '-12-31'); });
+  [fd, ft].forEach(i => i.addEventListener('change', () => { fm.value = ''; fa.value = ''; if (fd.value || ft.value) aplicar(fd.value, ft.value); }));
+  tabsPer.addEventListener('click', e => { if (!e.target.closest('.tab')) return; fm.value = fa.value = fd.value = ft.value = ''; st.de = st.ate = ''; st.lim = 40; });
+  document.getElementById('r-mais').addEventListener('click', () => { st.lim += 40; recentes(); });
 };
 
 // ---------- herói ----------
@@ -204,7 +221,9 @@ const geo = () => {
 const recentes = () => {
   const h = hoje(), dow = (h.getDay() + 6) % 7; let a = new Date(h), b = new Date(h);
   if (st.per === 'semana') a.setDate(h.getDate() - dow); else if (st.per === 'passada') { a.setDate(h.getDate() - dow - 7); b.setDate(h.getDate() - dow - 1); } else if (st.per === 'mes') a.setDate(1); else a.setDate(h.getDate() - 59);
-  const i0 = iso(a), i1 = iso(b);
+  let i0 = iso(a), i1 = iso(b);
+  if (st.per === 'custom') { i0 = st.de || '0000-01-01'; i1 = st.ate || '9999-12-31'; if (i0 > i1) [i0, i1] = [i1, i0]; }
+  const info = document.getElementById('f-info'); if (info) info.textContent = st.per === 'custom' ? `Período: ${st.de ? dbr(i0) : 'início'} a ${st.ate ? dbr(i1) : 'hoje'}` : '';
   const rows = A.filter(r => r.data >= i0 && r.data <= i1).sort((x, y) => d3.descending(x.data + x.hora, y.data + y.hora));
   document.getElementById('r-t').textContent = hm(d3.sum(rows, r => r.tempo_min));
   document.getElementById('r-k').textContent = br(d3.sum(rows, r => r.dist_km), 1) + ' km';
@@ -223,7 +242,9 @@ const recentes = () => {
   const list = document.getElementById('r-list'); list.replaceChildren();
   if (!rows.length) el('p', 'muted', 'Nenhum treino no período.', list);
   const DS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-  rows.slice(0, 40).forEach(r => {
+  document.getElementById('r-n').textContent = br(rows.length);
+  const mais = document.getElementById('r-mais'); mais.hidden = rows.length <= st.lim; mais.textContent = `Mostrar mais (${br(rows.length - st.lim)} restantes)`;
+  rows.slice(0, st.lim).forEach(r => {
     const row = el('div', 'act', null, list); const ic = el('div', 'ico', AB3[r.esporte] || '—', row); ic.style.color = C[r.esporte];
     const mid = el('div', null, null, row); mid.style.minWidth = '0'; el('div', 'nm', r.nome, mid);
     el('div', 'sb', DS[new Date(r.data + 'T12:00').getDay()] + ' ' + dbr(r.data).slice(0, 5) + (r.hora ? ' · ' + r.hora : '') + (ritmo(r) !== '—' ? ' · ' + ritmo(r) : '') + (r.fc_media ? ' · ' + r.fc_media + ' bpm' : ''), mid);
@@ -306,7 +327,7 @@ Promise.all([load('data/atividades.json'), load('data/provas.json'), load('data/
   const ultima = A[A.length - 1].data; AB.footer(ultima); AB.syncLabel(ultima);
   st.sel = notaveis()[0].k;
   heroi(); meta(); diario(); drawNot(); drawProva(); recentes(); stats();
-  tabs('tabs-esp', 'esp', stats); tabs('tabs-not', 'aba', () => { const l = notaveis(); if (l.length && !l.some(r => r.k === st.sel)) { st.sel = l[0].k; drawProva(); } drawNot(); }); tabs('tabs-per', 'per', recentes);
+  tabs('tabs-esp', 'esp', stats); filtro(); tabs('tabs-not', 'aba', () => { const l = notaveis(); if (l.length && !l.some(r => r.k === st.sel)) { st.sel = l[0].k; drawProva(); } drawNot(); }); tabs('tabs-per', 'per', recentes);
   if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 60); }
   let w = window.innerWidth; window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) < 40) return; w = window.innerWidth; recentes(); diario(); stats(); });
 }).catch(err => { console.error(err); document.querySelectorAll('#stats .v').forEach(e => e.textContent = '!'); });
