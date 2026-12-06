@@ -406,3 +406,4 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .filtro select option{background:#111}
 .f-info{text-align:center;color:var(--mu);font-size:13px;min-height:1.2em;margin:0 0 18px}
 @media (max-width:600px){.filtro{display:grid;grid-template-columns:1fr 1fr}.filtro label{justify-content:space-between}.filtro input{max-width:120px}}
+@media (max-width:600px){.cmp th,.cmp td{padding:12px 6px}.cmp th{font-size:9px;letter-spacing:.06em}.cmp td{font-size:15px}.cmp .sm{font-size:11px}.cmp tr.tot td{font-size:16px}}

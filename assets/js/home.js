@@ -58,11 +58,12 @@ const meta = () => {
   ];
   const tb = document.getElementById('cmp'); tb.replaceChildren();
   let a = 0, b = 0;
+  const ritmo26 = (n, s) => n === 'Natação' ? mmss(s / 38) + '/100m' : n === 'Bike' ? br(180 / (s / 3600), 1) + ' km/h' : n === 'Corrida' ? mmss(s / 42.2) + '/km' : '';
   rows.forEach(([n, d, t26, t27, alvo, c]) => {
     const s26 = sec(t26), s27 = sec(t27); a += s26; b += s27;
     const tr = el('tr', null, null, tb);
     const td = el('td', null, null, tr); const sp = el('span', null, n, td); sp.style.color = c; sp.style.fontWeight = '700'; if (d) el('span', 'sm', d, td);
-    el('td', null, t26, tr);
+    const c26 = el('td', null, t26, tr); const r26 = ritmo26(n, s26); if (r26) el('span', 'sm', r26, c26);
     const g = el('td', 'g', t27, tr); el('span', 'sm', alvo, g);
     el('td', 'd', s27 < s26 ? '−' + fmtS(s26 - s27) : '=', tr);
   });
