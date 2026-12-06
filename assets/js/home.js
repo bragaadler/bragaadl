@@ -1,6 +1,6 @@
 (() => {
 const { C, AB3, br, mmss, hms, hm, sec, fmtS, dbr, iso, hoje, ritmo, dist, el, tip, mov, load } = AB;
-const st = { aba: 'provas', mais: false, sel: null, esp: '', hm: '365', per: 'semana', de: '', ate: '', lim: 40, tesp: '' };
+const st = { aba: 'provas', mais: false, sel: null, esp: '', hm: '365', per: 'semana', de: '', ate: '', lim: 40, tesp: '', aberto: null };
 let A = [], P = [], SPL = {};
 
 AB.nav(); AB.reveal(); AB.countdown('#meta'); AB.socials(document.getElementById('hero-socials'));
@@ -252,7 +252,28 @@ const recentes = () => {
     const mid = el('div', null, null, row); mid.style.minWidth = '0'; el('div', 'nm', r.nome, mid);
     el('div', 'sb', DS[new Date(r.data + 'T12:00').getDay()] + ' ' + dbr(r.data).slice(0, 5) + (r.hora ? ' · ' + r.hora : '') + (ritmo(r) !== '—' ? ' · ' + ritmo(r) : '') + (r.fc_media ? ' · ' + r.fc_media + ' bpm' : ''), mid);
     const rt = el('div', 'r', null, row); el('div', null, dist(r), rt); const b2 = el('div', null, hms(r.tempo_min), rt); b2.style.color = 'var(--mu)';
+    row.classList.add('clk'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-expanded', String(st.aberto === r.id));
+    const abrir = () => { st.aberto = st.aberto === r.id ? null : r.id; recentes(); };
+    row.addEventListener('click', abrir); row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
+    if (st.aberto === r.id) { row.classList.add('open'); detalhe(r, list); }
   });
+};
+const detalhe = (r, list) => {
+  const box = el('div', 'act-det', null, list);
+  const dia = new Date(r.data + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  el('div', 'act-t', r.nome, box);
+  el('div', 'act-s', dia + (r.hora ? ' · ' + r.hora : '') + (r.local ? ' · ' + r.local.replace(', Brazil', '') : '') + (r.indoor ? ' · indoor' : ''), box);
+  const vel = r.esporte === 'Corrida' ? ['Ritmo médio', r.pace_s ? mmss(r.pace_s) + '/km' : '—'] : r.esporte === 'Natação' ? ['Ritmo médio', r.pace_s ? mmss(r.pace_s) + '/100m' : '—'] : ['Velocidade média', r.vel_kmh ? br(r.vel_kmh, 1) + ' km/h' : '—'];
+  const kv = [['Esporte', r.esporte + (r.tipo && r.tipo !== 'Run' && r.tipo !== 'Ride' && r.tipo !== 'Swim' ? ' · ' + r.tipo : '')], ['Distância', r.esporte === 'Força' ? '—' : r.esporte === 'Natação' ? br(r.dist_km * 1000, 0) + ' m' : br(r.dist_km, 2) + ' km'], ['Tempo em movimento', hms(r.tempo_min)], vel, ['Elevação', r.elev_m ? br(r.elev_m, 0) + ' m' : '—'], ['FC média', r.fc_media ? r.fc_media + ' bpm' : '—']];
+  const g = el('div', 'act-g', null, box);
+  kv.forEach(([k, v]) => { const c = el('div', null, null, g); el('div', 'lbl', k, c); el('div', 'v', v, c); });
+  const sp = SPL[r.id];
+  if (sp && sp.length) {
+    el('div', 'lbl', 'Parciais por km', box).style.marginTop = '16px';
+    const t = el('table', 'spl', null, box), tb = el('tbody', null, null, t);
+    sp.forEach((s, i) => { const tr = el('tr', null, null, tb); el('td', null, 'km ' + (i + 1), tr); el('td', null, mmss(s.s / ((s.d || 1000) / 1000)) + '/km', tr); el('td', null, s.fc ? s.fc + ' bpm' : '', tr); });
+  }
+  const a = el('a', 'act-lk', 'Ver no Strava →', box); a.href = 'https://www.strava.com/activities/' + r.id; a.target = '_blank'; a.rel = 'noopener';
 };
 
 
