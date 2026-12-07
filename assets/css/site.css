@@ -440,3 +440,6 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .tn .bar{height:4px;background:var(--ln);margin-top:10px}
 .tn .bar>i{display:block;height:100%;background:var(--acc2)}
 .tn .sb{color:var(--mu);font-size:13px;margin-top:10px;line-height:1.5}
+.tn-h{grid-column:1/-1;margin-top:14px;color:var(--mu);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.tn.off{opacity:.55}
+.tn.off .bar>i{background:var(--mu)}
