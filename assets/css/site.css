@@ -456,3 +456,9 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .conq{list-style:none;padding:0;margin:18px 0 22px;display:grid;gap:10px}
 .conq li{font-size:20px;font-weight:600;letter-spacing:-.01em}
 .conq li b{display:inline-block;min-width:44px;color:var(--acc2)}
+.foot .strava{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.foot .pw{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mu)}
+.foot .pw b{color:#FC4C02;font-weight:700}
+.st-btn{display:inline-block;background:#FC4C02;color:#fff;font-size:17px;padding:14px 26px;border-radius:8px;text-decoration:none;transition:filter .2s}
+.st-btn b{font-weight:800;letter-spacing:.02em}
+.st-btn:hover{filter:brightness(1.08)}
