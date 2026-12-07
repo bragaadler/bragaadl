@@ -9,7 +9,7 @@
 <meta property="og:image" content="assets/img/tt-bike.jpg">
 <meta name="theme-color" content="#07090C">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/site.css?v=202612071230">
+<link rel="stylesheet" href="assets/css/site.css?v=202612071231">
 </head>
 <body>
 <header class="bar">
@@ -211,7 +211,7 @@
 </footer>
 
 <script src="assets/js/d3.min.js"></script>
-<script src="assets/js/common.js?v=202612071230"></script>
+<script src="assets/js/common.js?v=202612071231"></script>
 <script>
 AB.nav(); AB.reveal(); AB.footer(); AB.countdown('index.html#meta'); AB.icons();
 Promise.all([AB.load('data/atividades.json'), AB.load('data/provas.json')]).then(([A, P]) => {
@@ -224,9 +224,9 @@ Promise.all([AB.load('data/atividades.json'), AB.load('data/provas.json')]).then
 });
 AB.load('data/tenis.json').then(T => {
   const box = document.getElementById('tenis-list'); if (!box) return;
-  const max = Math.max(...T.tenis.map(t => t.km_total));
+  const max = Math.max(...T.tenis.filter(t => t.corridas_2026).map(t => t.km_total));
   const ativos = T.tenis.filter(t => t.corridas_2026), apos = T.tenis.filter(t => !t.corridas_2026);
-  const ordem = ativos.concat(apos);
+  const ordem = ativos;
   ordem.forEach((t, i) => {
     if (i === ativos.length && apos.length) { const h = document.createElement('div'); h.className = 'tn-h'; h.textContent = 'Aposentados'; box.append(h); }
     const c = document.createElement('div'); c.className = 'tn reveal in' + (t.corridas_2026 ? '' : ' off');
