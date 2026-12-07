@@ -8,12 +8,14 @@ const LOCAIS = {
   'Nice': [43.7102, 7.262], 'Salinópolis': [-0.6136, -47.3561]
 };
 const base = JSON.parse(await readFile(new URL('../data/calor-base.json', import.meta.url), 'utf8'));
+// Agrupa por local conhecido; sem nome, usa as coordenadas do GPS arredondadas.
+const chaveLocal = r => (r.loc && LOCAIS[r.loc]) ? r.loc : (r.lat != null ? `${r.lat.toFixed(2)},${r.lng.toFixed(2)}` : r.loc);
 const porLocal = {};
-base.forEach(r => (porLocal[r.loc] ||= []).push(r));
+base.forEach(r => (porLocal[chaveLocal(r)] ||= []).push(r));
 
 const serie = {};
 for (const [loc, rows] of Object.entries(porLocal)) {
-  const c = LOCAIS[loc]; if (!c) { console.warn('Local sem coordenadas:', loc); continue; }
+  const c = LOCAIS[loc] || (/^-?\d/.test(loc) ? loc.split(',').map(Number) : null); if (!c) { console.warn('Local sem coordenadas:', loc); continue; }
   const datas = rows.map(r => r.data).sort();
   const url = `https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=${c[0]}&longitude=${c[1]}&start_date=${datas[0]}&end_date=${datas[datas.length - 1]}&hourly=temperature_2m,relative_humidity_2m,apparent_temperature&timezone=auto`;
   const r = await fetch(url);
@@ -40,7 +42,7 @@ const em = (m, d) => {
 const r1 = x => (x == null ? null : Math.round(x * 10) / 10);
 
 const out = base.map(r => {
-  const m = serie[r.loc]; const o = { ...r };
+  const m = serie[chaveLocal(r)]; const o = { ...r };
   if (!m) return o;
   const ini = new Date(r.data + 'T' + r.hora + ':00Z');
   const fim = new Date(ini.getTime() + r.dur * 60e3);

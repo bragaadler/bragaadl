@@ -4,6 +4,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const FILE = new URL('../data/atividades.json', import.meta.url);
+const CALOR = new URL('../data/calor-base.json', import.meta.url);
 const { STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN } = process.env;
 if (!STRAVA_CLIENT_ID || !STRAVA_CLIENT_SECRET || !STRAVA_REFRESH_TOKEN) {
   console.log('Strava ainda não configurado (faltam os segredos STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET ou STRAVA_REFRESH_TOKEN). Nada a fazer.');
@@ -62,19 +63,45 @@ const main = async () => {
   // volta 3 dias para pegar atividades enviadas com atraso
   const after = Math.floor(new Date(ultima + 'T00:00:00Z').getTime() / 1000) - 3 * 86400;
   const access = await token();
-  const novas = [];
+  const novas = [], brutas = [];
   for (let page = 1; page < 20; page++) {
     const r = await fetch(`https://www.strava.com/api/v3/athlete/activities?after=${after}&per_page=100&page=${page}`, { headers: { Authorization: 'Bearer ' + access } });
     if (!r.ok) throw new Error('Falha ao listar atividades: ' + r.status + ' ' + await r.text());
     const lote = await r.json();
     if (!lote.length) break;
-    lote.forEach(a => { const l = linha(a); if (l && !ids.has(l.id)) { novas.push(l); ids.add(l.id); } });
+    lote.forEach(a => { const l = linha(a); if (l && !ids.has(l.id)) { novas.push(l); ids.add(l.id); brutas.push([a, l]); } });
     if (lote.length < 100) break;
   }
   if (!novas.length) { console.log('Nenhuma atividade nova.'); return; }
+  await calorBase(brutas);
   const tudo = atual.concat(novas).sort((x, y) => (x.data + x.hora).localeCompare(y.data + y.hora));
   await writeFile(FILE, JSON.stringify(tudo));
   console.log(`${novas.length} atividade(s) nova(s). Total: ${tudo.length}. Mais recente: ${tudo[tudo.length - 1].data}.`);
 };
+
+// Acrescenta os treinos ao ar livre em data/calor-base.json, para o clima ser calculado (scripts/clima.mjs).
+// Natação sem GPS = piscina descoberta em Ananindeua.
+async function calorBase(brutas) {
+  let base = [];
+  try { base = JSON.parse(await readFile(CALOR, 'utf8')); } catch { }
+  const ids = new Set(base.map(r => r.id)); let n = 0;
+  for (const [a, l] of brutas) {
+    if (ids.has(l.id) || !['Corrida', 'Bike', 'Natação'].includes(l.esporte)) continue;
+    const virtual = String(a.sport_type || '').startsWith('Virtual');
+    const ll = a.start_latlng || [];
+    if (a.trainer || virtual) continue;
+    if (l.esporte !== 'Natação' && ll.length !== 2) continue;
+    if (l.dist_km < (l.esporte === 'Natação' ? 0.3 : 1)) continue;
+    const mov = (a.moving_time || 0) / 60, el = (a.elapsed_time || 0) / 60;
+    const dur = Math.round(Math.min(el, l.esporte === 'Natação' ? mov * 2.5 : mov * 1.6 + 30) * 10) / 10;
+    const row = { id: l.id, data: l.data, hora: l.hora, esporte: l.esporte, nome: l.nome, km: l.dist_km, dur };
+    if (ll.length === 2) { row.lat = ll[0]; row.lng = ll[1]; row.loc = ''; } else { row.loc = 'Ananindeua'; row.piscina = true; }
+    base.push(row); n++;
+  }
+  if (!n) return;
+  base.sort((x, y) => (x.data + x.hora).localeCompare(y.data + y.hora));
+  await writeFile(CALOR, JSON.stringify(base));
+  console.log(n + ' treino(s) ao ar livre adicionados para o cálculo do clima.');
+}
 
 main().catch(e => { console.error(e.message); process.exit(1); });
