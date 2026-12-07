@@ -1,0 +1,27 @@
+name: Calcular clima dos treinos
+
+on:
+  push:
+    paths: ['data/calor-base.json', 'scripts/clima.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clima:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/clima.mjs
+      - name: Salvar no repositório
+        run: |
+          if git diff --quiet; then echo "Sem mudanças."; exit 0; fi
+          git config user.name "clima-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/calor.json
+          git commit -m "Clima dos treinos calculado (Open-Meteo)"
+          git push
