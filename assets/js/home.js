@@ -278,30 +278,34 @@ const detalhe = (r, list) => {
 
 
 // ---------- treinando no calor ----------
+// Clima de cada treino do início ao fim (Open-Meteo, hora a hora); sem esse cálculo, usa o clima da largada (Strava).
 const calor = cal => {
   const kvb = document.getElementById('c-kv'); if (!kvb || !cal.length) return;
-  const ano = cal[cal.length - 1].data.slice(0, 4), R = cal.filter(r => r.data.startsWith(ano));
+  const ano = cal[cal.length - 1].data.slice(0, 4);
+  const R = cal.filter(r => r.data.startsWith(ano)).map(r => ({ ...r, sm: r.s_med ?? r.sens, um: r.u_med ?? r.umid, sf: r.s_fim ?? null, si: r.s_ini ?? r.sens, sx: r.s_max ?? r.sens }));
   document.querySelectorAll('[data-c="ano"]').forEach(e => e.textContent = ano);
   const m = (arr, k) => d3.mean(arr, r => r[k]);
-  const kv = [['Umidade média', br(m(R, 'umid'), 0) + '%'], ['Sensação térmica média', br(m(R, 'sens'), 1) + ' °C'], ['Treinos com umidade ≥ 90%', br(R.filter(r => r.umid >= 90).length, 0) + ' de ' + br(R.length, 0)], ['Km rodados no calor', br(d3.sum(R, r => r.km), 0) + ' km']];
+  const comFim = R.filter(r => r.sf != null);
+  const kv = [['Sensação térmica média nos treinos', br(m(R, 'sm'), 1) + ' °C'], ['Sensação média no fim dos treinos', comFim.length ? br(m(comFim, 'sf'), 1) + ' °C' : '—'], ['Umidade média', br(m(R, 'um'), 0) + '%'], ['Km rodados no calor', br(d3.sum(R, r => r.km), 0) + ' km']];
   kvb.replaceChildren(); kv.forEach(([k, v]) => { const c = el('div', null, null, kvb); el('div', 'lbl', k, c); el('div', 'v', v, c); });
   const MS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-  const mes = d3.rollups(R, v => ({ s: m(v, 'sens'), u: m(v, 'umid'), n: v.length }), r => +r.data.slice(5, 7)).sort((x, y) => x[0] - y[0]);
+  const mes = d3.rollups(R, v => ({ s: m(v, 'sm'), u: m(v, 'um') }), r => +r.data.slice(5, 7)).sort((x, y) => x[0] - y[0]);
   const box = document.getElementById('c-mes'); box.replaceChildren();
-  const smin = 22, smax = 32;
+  const smin = 22, smax = 34;
   mes.forEach(([mm, v]) => {
     const row = el('div', 'cm', null, box); el('span', 'cm-m', MS[mm - 1], row);
     const bar = el('span', 'cm-b', null, row); const f = el('i', null, null, bar); f.style.width = Math.max(4, Math.min(100, (v.s - smin) / (smax - smin) * 100)) + '%';
     el('span', 'cm-s', br(v.s, 1) + ' °C', row); el('span', 'cm-u', br(v.u, 0) + '%', row);
   });
   const hot = document.getElementById('c-hot'); hot.replaceChildren();
-  const maisQ = R.reduce((a, b) => (b.sens > a.sens ? b : a));
-  const longos = R.filter(r => r.esporte === 'Corrida' && r.km >= 15), lq = longos.length ? longos.reduce((a, b) => (b.sens > a.sens ? b : a)) : null;
-  const umido = R.reduce((a, b) => (b.umid > a.umid || (b.umid === a.umid && b.km > a.km) ? b : a));
-  const card = (t, r, extra) => { const c = el('div', null, null, hot); el('div', 'lbl', t, c); el('div', 'v', br(r.sens, 1) + ' °C de sensação · ' + r.umid + '% de umidade', c); el('div', 'sb', `${r.esporte} de ${br(r.km, r.km < 10 ? 1 : 0)} km · ${dbr(r.data)} · ${r.hora}${extra || ''}`, c); };
-  card('Treino mais quente', maisQ);
-  if (lq) card('Longão de corrida mais quente', lq);
-  card('Treino mais úmido', umido);
+  const card = (t, v, sb) => { const c = el('div', null, null, hot); el('div', 'lbl', t, c); el('div', 'v', v, c); el('div', 'sb', sb, c); };
+  const desc = r => `${r.esporte} de ${br(r.km, r.km < 10 ? 1 : 0)} km · ${dbr(r.data)} · ${r.hora}`;
+  const longos = comFim.filter(r => r.esporte === 'Corrida' && r.km >= 15);
+  if (longos.length) card('Longões de corrida (15 km ou mais)', `${br(m(longos, 'si'), 1)} °C na largada → ${br(m(longos, 'sf'), 1)} °C no fim`, `Sensação térmica média em ${longos.length} longões`);
+  const pico = R.filter(r => r.km >= 5).reduce((a, b) => (b.sx > a.sx ? b : a));
+  card('Treino mais quente', br(pico.sx, 1) + ' °C de sensação no pico', desc(pico));
+  const lq = R.filter(r => r.esporte === 'Corrida' && r.km >= 15);
+  if (lq.length) { const x = lq.reduce((a, b) => (b.sm > a.sm ? b : a)); card('Longão mais quente', br(x.sm, 1) + ' °C de sensação média', desc(x)); }
 };
 
 // ---------- diário rumo a 2027 ----------
