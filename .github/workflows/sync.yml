@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '0 15 * * *'   # todo dia às 12:00 (horário de Brasília)
   workflow_dispatch:        # botão "Run workflow" para rodar na hora
+  push:                     # roda também quando o próprio sincronizador muda
+    paths: ['.github/workflows/sync.yml', 'scripts/sync-strava.mjs']
 
 permissions:
   contents: write
