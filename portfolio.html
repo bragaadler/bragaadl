@@ -9,14 +9,14 @@
 <meta property="og:image" content="assets/img/tt-bike.jpg">
 <meta name="theme-color" content="#07090C">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/site.css?v=202612062012">
+<link rel="stylesheet" href="assets/css/site.css?v=202612070811">
 </head>
 <body>
 <header class="bar">
   <a class="brand" href="index.html" aria-label="Adler Braga — início"><img class="logo" src="assets/img/logo-nav.png" alt="adlerbraga" width="117" height="32"><span class="sync"></span></a>
   <button class="burger" type="button" aria-label="Menu" aria-expanded="false">☰</button>
   <nav class="nav" aria-label="Atalhos">
-    <a href="index.html">Início</a><a href="index.html#sobre">Sobre</a><a href="index.html#meta">Meta 2027</a><a href="index.html#destaques">Provas</a><a href="index.html#treinos">Treinos</a>
+    <a href="index.html">Início</a><a href="index.html#sobre">Sobre</a><a href="index.html#meta">Meta 2027</a><a href="index.html#destaques">Provas</a><a href="index.html#treinos">Treinos</a><a href="index.html#calor">Calor</a>
     <span class="sep"></span><a href="ironman.html">Ironman</a><a href="nice.html">Nice</a><a href="portfolio.html" class="on" aria-current="page">Portfólio</a>
   </nav>
 </header>
@@ -111,9 +111,18 @@
   </div>
 </section>
 
-<section class="sec" id="parceria">
+<section class="sec" id="tenis">
   <div class="wrap">
     <div class="num">04</div>
+    <h2 class="h2"><span class="wide">Meus tênis</span></h2>
+    <p class="sub">Os tênis que uso nos treinos e nas provas, com os quilômetros que cada um já rodou, puxados do Strava.</p>
+    <div class="tenis" id="tenis-list"></div>
+  </div>
+</section>
+
+<section class="sec" id="parceria">
+  <div class="wrap">
+    <div class="num">05</div>
     <h2 class="h2"><span class="wide">Parce<em>ria</em></span></h2>
     <div class="about reveal">
       <div>
@@ -137,7 +146,7 @@
 
 <section class="sec" id="cotas">
   <div class="wrap">
-    <div class="num">05</div>
+    <div class="num">06</div>
     <h2 class="h2"><span class="wide">Cotas de <em>patrocínio</em></span></h2>
     <div class="grid2">
       <div class="cota reveal" style="--c:#C9CED4">
@@ -184,7 +193,7 @@
 
 <section class="sec" id="contato">
   <div class="wrap" style="text-align:center">
-    <div class="num">06</div>
+    <div class="num">07</div>
     <h2 class="h2"><span class="wide">Vamos <em>conversar</em></span></h2>
     <p class="sub" style="margin-top:-20px">O jeito mais rápido de falar comigo é por mensagem no Instagram.</p>
     <a class="btn" href="https://ig.me/m/braga.adl" target="_blank" rel="noopener" style="display:inline-block;padding:15px 28px">Mandar mensagem no Instagram</a>
@@ -199,7 +208,7 @@
 </footer>
 
 <script src="assets/js/d3.min.js"></script>
-<script src="assets/js/common.js?v=202612062012"></script>
+<script src="assets/js/common.js?v=202612070811"></script>
 <script>
 AB.nav(); AB.reveal(); AB.footer(); AB.countdown('index.html#meta'); AB.icons();
 Promise.all([AB.load('data/atividades.json'), AB.load('data/provas.json')]).then(([A, P]) => {
@@ -210,6 +219,16 @@ Promise.all([AB.load('data/atividades.json'), AB.load('data/provas.json')]).then
   document.querySelectorAll('[data-k]').forEach(e => { if (v[e.dataset.k] != null) e.textContent = v[e.dataset.k]; });
   AB.syncLabel(A[A.length - 1].data);
 });
+AB.load('data/tenis.json').then(T => {
+  const box = document.getElementById('tenis-list'); if (!box) return;
+  const max = Math.max(...T.tenis.map(t => t.km_total));
+  T.tenis.forEach(t => {
+    const c = document.createElement('div'); c.className = 'tn reveal in';
+    const ult = t.ultimo ? t.ultimo.split('-').reverse().join('/') : null;
+    c.innerHTML = `<div class="mk">${t.marca}</div><div class="md">${t.modelo}</div><div class="km">${AB.br(t.km_total)}<small>km</small></div><div class="bar"><i style="width:${Math.max(3, t.km_total / max * 100)}%"></i></div><div class="sb">${t.corridas_2026 ? `${AB.br(t.corridas_2026)} corridas e ${AB.br(t.km_2026)} km em 2026${ult ? ' · último uso ' + ult : ''}` : 'Sem uso em 2026'}</div>`;
+    box.append(c);
+  });
+}).catch(() => {});
 AB.load('data/redes.json').then(R => {
   const k = n => n >= 1000 ? (n >= 100000 ? Math.round(n / 1000) : (n / 1000).toFixed(1).replace('.', ',').replace(',0', '')) + ' mil' : AB.br(n);
   const d = s => s.split('-').reverse().join('/');

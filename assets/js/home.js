@@ -277,6 +277,33 @@ const detalhe = (r, list) => {
 };
 
 
+// ---------- treinando no calor ----------
+const calor = cal => {
+  const kvb = document.getElementById('c-kv'); if (!kvb || !cal.length) return;
+  const ano = cal[cal.length - 1].data.slice(0, 4), R = cal.filter(r => r.data.startsWith(ano));
+  document.querySelectorAll('[data-c="ano"]').forEach(e => e.textContent = ano);
+  const m = (arr, k) => d3.mean(arr, r => r[k]);
+  const kv = [['Umidade média', br(m(R, 'umid'), 0) + '%'], ['Sensação térmica média', br(m(R, 'sens'), 1) + ' °C'], ['Treinos com umidade ≥ 90%', br(R.filter(r => r.umid >= 90).length, 0) + ' de ' + br(R.length, 0)], ['Km rodados no calor', br(d3.sum(R, r => r.km), 0) + ' km']];
+  kvb.replaceChildren(); kv.forEach(([k, v]) => { const c = el('div', null, null, kvb); el('div', 'lbl', k, c); el('div', 'v', v, c); });
+  const MS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const mes = d3.rollups(R, v => ({ s: m(v, 'sens'), u: m(v, 'umid'), n: v.length }), r => +r.data.slice(5, 7)).sort((x, y) => x[0] - y[0]);
+  const box = document.getElementById('c-mes'); box.replaceChildren();
+  const smin = 22, smax = 32;
+  mes.forEach(([mm, v]) => {
+    const row = el('div', 'cm', null, box); el('span', 'cm-m', MS[mm - 1], row);
+    const bar = el('span', 'cm-b', null, row); const f = el('i', null, null, bar); f.style.width = Math.max(4, Math.min(100, (v.s - smin) / (smax - smin) * 100)) + '%';
+    el('span', 'cm-s', br(v.s, 1) + ' °C', row); el('span', 'cm-u', br(v.u, 0) + '%', row);
+  });
+  const hot = document.getElementById('c-hot'); hot.replaceChildren();
+  const maisQ = R.reduce((a, b) => (b.sens > a.sens ? b : a));
+  const longos = R.filter(r => r.esporte === 'Corrida' && r.km >= 15), lq = longos.length ? longos.reduce((a, b) => (b.sens > a.sens ? b : a)) : null;
+  const umido = R.reduce((a, b) => (b.umid > a.umid || (b.umid === a.umid && b.km > a.km) ? b : a));
+  const card = (t, r, extra) => { const c = el('div', null, null, hot); el('div', 'lbl', t, c); el('div', 'v', br(r.sens, 1) + ' °C de sensação · ' + r.umid + '% de umidade', c); el('div', 'sb', `${r.esporte} de ${br(r.km, r.km < 10 ? 1 : 0)} km · ${dbr(r.data)} · ${r.hora}${extra || ''}`, c); };
+  card('Treino mais quente', maisQ);
+  if (lq) card('Longão de corrida mais quente', lq);
+  card('Treino mais úmido', umido);
+};
+
 // ---------- diário rumo a 2027 ----------
 const segunda = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
 const diario = () => {
@@ -346,8 +373,8 @@ const rua = () => {
 };
 
 // ---------- início ----------
-Promise.all([load('data/atividades.json'), load('data/provas.json'), load('data/parciais.json').catch(() => ({}))]).then(([a, p, sp]) => {
-  A = a; P = p; SPL = sp; st.sel = (P.find(x => x.prova === 'Ironman Brasil 2026') || P[P.length - 1]).data;
+Promise.all([load('data/atividades.json'), load('data/provas.json'), load('data/parciais.json').catch(() => ({})), load('data/calor.json').catch(() => [])]).then(([a, p, sp, cal]) => {
+  A = a; P = p; SPL = sp; setTimeout(() => calor(cal), 0); st.sel = (P.find(x => x.prova === 'Ironman Brasil 2026') || P[P.length - 1]).data;
   const ultima = A[A.length - 1].data; AB.footer(ultima); AB.syncLabel(ultima);
   st.sel = notaveis()[0].k;
   heroi(); meta(); diario(); drawNot(); drawProva(); recentes();

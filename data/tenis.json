@@ -1,0 +1,68 @@
+{
+ "atualizado": "2026-12-07",
+ "tenis": [
+  {
+   "id": "24835733",
+   "marca": "Adidas",
+   "modelo": "Adizero Boston 13",
+   "km_total": 2098,
+   "corridas_2026": 149,
+   "km_2026": 1615,
+   "ultimo": "2026-12-07"
+  },
+  {
+   "id": "24751491",
+   "marca": "Adidas",
+   "modelo": "Takumi Sen 11",
+   "km_total": 953,
+   "corridas_2026": 56,
+   "km_2026": 595,
+   "ultimo": "2026-11-22"
+  },
+  {
+   "id": "20164664",
+   "marca": "Adidas",
+   "modelo": "Boston 12",
+   "km_total": 889,
+   "corridas_2026": 0,
+   "km_2026": 0,
+   "ultimo": null
+  },
+  {
+   "id": "20164675",
+   "marca": "Nike",
+   "modelo": "Streakfly",
+   "km_total": 405,
+   "corridas_2026": 0,
+   "km_2026": 0,
+   "ultimo": null
+  },
+  {
+   "id": "23084960",
+   "marca": "Adidas",
+   "modelo": "Adios Pro 4",
+   "km_total": 288,
+   "corridas_2026": 7,
+   "km_2026": 125,
+   "ultimo": "2026-11-08"
+  },
+  {
+   "id": "20164659",
+   "marca": "Adidas",
+   "modelo": "Adios Pro 3",
+   "km_total": 165,
+   "corridas_2026": 6,
+   "km_2026": 32,
+   "ultimo": "2026-12-02"
+  },
+  {
+   "id": "22478476",
+   "marca": "Olympikus",
+   "modelo": "Corre 2 Vento",
+   "km_total": 16,
+   "corridas_2026": 0,
+   "km_2026": 0,
+   "ultimo": null
+  }
+ ]
+}
