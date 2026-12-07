@@ -443,3 +443,5 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .tn-h{grid-column:1/-1;margin-top:14px;color:var(--mu);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .tn.off{opacity:.55}
 .tn.off .bar>i{background:var(--mu)}
+.kv3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:600px){.kv3{grid-template-columns:1fr}}

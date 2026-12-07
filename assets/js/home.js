@@ -286,8 +286,10 @@ const calor = cal => {
   document.querySelectorAll('[data-c="ano"]').forEach(e => e.textContent = ano);
   const m = (arr, k) => d3.mean(arr, r => r[k]);
   const comFim = R.filter(r => r.sf != null);
-  const kv = [['Sensação térmica média nos treinos', br(m(R, 'sm'), 1) + ' °C'], ['Sensação média no fim dos treinos', comFim.length ? br(m(comFim, 'sf'), 1) + ' °C' : '—'], ['Umidade média', br(m(R, 'um'), 0) + '%'], ['Km rodados no calor', br(d3.sum(R, r => r.km), 0) + ' km']];
+  const kv = [['Sensação térmica média nos treinos', br(m(R, 'sm'), 1) + ' °C'], ['Sensação média no fim dos treinos', comFim.length ? br(m(comFim, 'sf'), 1) + ' °C' : '—'], ['Umidade média', br(m(R, 'um'), 0) + '%'], ['Treinos ao ar livre', br(R.length, 0)]];
   kvb.replaceChildren(); kv.forEach(([k, v]) => { const c = el('div', null, null, kvb); el('div', 'lbl', k, c); el('div', 'v', v, c); });
+  const eb = document.getElementById('c-esp');
+  if (eb) { eb.replaceChildren(); ['Corrida', 'Bike', 'Natação'].forEach(e => { const x = R.filter(r => r.esporte === e); if (!x.length) return; const c = el('div', null, null, eb); el('div', 'lbl', `${e} · ${x.length} treinos`, c); el('div', 'v', br(m(x, 'sm'), 1) + ' °C · ' + br(m(x, 'um'), 0) + '%', c); }); }
   const MS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const mes = d3.rollups(R, v => ({ s: m(v, 'sm'), u: m(v, 'um') }), r => +r.data.slice(5, 7)).sort((x, y) => x[0] - y[0]);
   const box = document.getElementById('c-mes'); box.replaceChildren();
