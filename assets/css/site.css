@@ -445,3 +445,9 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .tn.off .bar>i{background:var(--mu)}
 .kv3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:600px){.kv3{grid-template-columns:1fr}}
+.logos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 auto 26px;max-width:1000px}
+.logos>div{border:1px solid var(--ln);height:120px;display:grid;place-items:center;padding:18px 22px;background:var(--bg)}
+.logos img{max-width:100%;max-height:74px;object-fit:contain;opacity:.82;transition:opacity .2s}
+.logos>div:hover img{opacity:1}
+@media (max-width:760px){.logos{grid-template-columns:1fr 1fr}.logos>div{height:96px;padding:14px}.logos img{max-height:58px}}
+.logos{margin:0 0 26px;max-width:none}
