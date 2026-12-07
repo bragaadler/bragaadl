@@ -46,10 +46,11 @@ const out = base.map(r => {
   const fim = new Date(ini.getTime() + r.dur * 60e3);
   const pts = [];
   for (let t = ini.getTime(); t <= fim.getTime(); t += 5 * 60e3) { const v = em(m, new Date(t)); if (v) pts.push(v); }
-  const vf = em(m, fim);
-  if (!pts.length || !vf) return o;
+  const vf = em(m, fim), vi = em(m, ini);
+  if (!pts.length || !vf || !vi) return o;
   const avg = k => pts.reduce((s, p) => s + p[k], 0) / pts.length;
   Object.assign(o, {
+    t_ini: r1(vi.t), s_ini: r1(vi.s), u_ini: Math.round(vi.u),
     t_med: r1(avg('t')), s_med: r1(avg('s')), u_med: Math.round(avg('u')),
     t_fim: r1(vf.t), s_fim: r1(vf.s), u_fim: Math.round(vf.u),
     s_max: r1(Math.max(...pts.map(p => p.s)))
