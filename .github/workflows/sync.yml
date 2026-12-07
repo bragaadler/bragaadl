@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# não deixa as duas automações gravarem ao mesmo tempo
+concurrency:
+  group: dados-do-site
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -17,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Buscar treinos novos
         env:
           STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
@@ -34,4 +39,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/atividades.json data/calor-base.json data/calor.json
           git commit -m "Treinos do Strava atualizados"
+          git pull --rebase origin main
           git push
