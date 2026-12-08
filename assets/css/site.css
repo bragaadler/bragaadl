@@ -466,7 +466,7 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .about-ph{margin:0;justify-self:end}
 .about-ph img{display:block;width:100%;max-width:440px;height:auto;border-radius:4px}
 .about-ph figcaption{margin-top:12px;font-size:13px;color:var(--mu)}
-.hero-sbr{justify-self:stretch;align-self:center}
+.hero-sbr{justify-self:stretch;align-self:end}
 .hero-sbr .sbr{max-width:none;margin-top:0}
 @media (max-width:900px){.about.about1{grid-template-columns:1fr;gap:28px}.about-ph{justify-self:start}}
 .foot>.pw{margin-top:26px}
