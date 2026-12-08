@@ -99,7 +99,9 @@ window.AB = (() => {
   const footer = (ultima) => {
     const f = document.querySelector('.foot'); if (!f) return;
     const s = f.querySelector('.socials'); if (s && !s.children.length) socials(s);
-    const u = f.querySelector('[data-upd]'); if (u && ultima) u.textContent = dbr(ultima);
+    const u = f.querySelector('[data-upd]'); if (!u) return;
+    if (ultima) u.textContent = dbr(ultima);
+    else load('data/atividades.json').then(A => { if (A.length) u.textContent = dbr(A[A.length - 1].data); }).catch(() => {});
   };
 
   const syncLabel = ultima => {

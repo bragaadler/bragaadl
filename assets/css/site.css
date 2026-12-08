@@ -464,3 +464,4 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .st-btn:hover{filter:brightness(1.08)}
 .about.about1{grid-template-columns:1fr}
 .foot>.pw{margin-top:26px}
+.foot .pw .upd{color:var(--mu2)}
