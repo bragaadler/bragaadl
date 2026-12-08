@@ -36,7 +36,7 @@ window.AB = (() => {
     strava: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 17.9l-2.1-4.1h-3.1l5.2 10.2 5.1-10.2h-3.1zM10.2 0L3.3 13.8h4.1l2.8-5.5 2.8 5.5h4.1z"/></svg>'
   };
   const socials = target => {
-    [['instagram', '@braga.adl'], ['tiktok', '@braga.adl'], ['youtube', '@braga.adltri'], ['strava', 'Adler Braga']].forEach(([k, h]) => {
+    [['instagram', '@braga.adl'], ['tiktok', '@braga.adl'], ['youtube', '@braga.adltri'], ['strava', 'Strava']].forEach(([k, h]) => {
       const a = el('a', null, null, target); a.href = SOCIAL[k]; a.target = '_blank'; a.rel = 'noopener';
       a.setAttribute('aria-label', k + ' ' + h);
       const tpl = document.createElement('template'); tpl.innerHTML = ICONS[k]; a.appendChild(tpl.content.firstChild);
