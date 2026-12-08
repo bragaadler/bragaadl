@@ -246,7 +246,7 @@ const recentes = () => {
   if (!rows.length) el('p', 'muted', 'Nenhum treino no período.', list);
   const DS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   document.getElementById('r-n').textContent = br(rows.length);
-  const mais = document.getElementById('r-mais'); mais.hidden = rows.length <= st.lim; mais.textContent = `Mostrar mais (${br(rows.length - st.lim)} restantes)`;
+  const mais = document.getElementById('r-mais'); const resto = rows.length - st.lim; mais.hidden = resto <= 0; mais.style.display = resto > 0 ? '' : 'none'; mais.textContent = `Mostrar mais (${br(Math.max(0, resto))} restantes)`;
   rows.slice(0, st.lim).forEach(r => {
     const row = el('div', 'act', null, list); const ic = el('div', 'ico', AB3[r.esporte] || '—', row); ic.style.color = C[r.esporte];
     const mid = el('div', null, null, row); mid.style.minWidth = '0'; el('div', 'nm', r.nome, mid);
