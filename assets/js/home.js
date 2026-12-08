@@ -40,7 +40,7 @@ const heroi = () => {
   const v = { n: br(doAno.length), anoh: String(y), forca: br(doAno.length - s.length), km: br(km), h: br(min / 60), el: br(elv), descanso: br(doy - dias.size), ano: String(y), terra: br(km / 40075, 2), iss: br(min / 92.68), ev: br(elv / 8849, 1), desde: A[0].data.slice(0, 4), provas: br(P.length) };
   document.querySelectorAll('[data-k]').forEach(e => { if (v[e.dataset.k] != null) e.textContent = v[e.dataset.k]; });
   const box = document.getElementById('sbr');
-  if (box) box.innerHTML = '<div class="sbr-h"><span></span><span>Atividades</span><span>Km</span><span>Horas</span></div>' + [['Swim', 'Natação'], ['Bike', 'Bike'], ['Run', 'Corrida']].map(([n, e]) => {
+  if (box) box.innerHTML = `<div class="sbr-h"><span class="sbr-y">Em ${y}</span><span>Atividades</span><span>Km</span><span>Horas</span></div>` + [['Swim', 'Natação'], ['Bike', 'Bike'], ['Run', 'Corrida']].map(([n, e]) => {
     const r = s.filter(x => x.esporte === e);
     return `<div class="sbr-r"><span><i style="background:${C[e]}"></i>${n}</span><b>${br(r.length)}</b><b>${br(d3.sum(r, x => x.dist_km))}</b><b>${br(d3.sum(r, x => x.tempo_min) / 60)}</b></div>`;
   }).join('');

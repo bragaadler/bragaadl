@@ -468,6 +468,8 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .about-ph figcaption{margin-top:12px;font-size:13px;color:var(--mu)}
 .hero-sbr{justify-self:stretch;align-self:end}
 .hero-sbr .sbr{max-width:none;margin-top:0}
-@media (max-width:900px){.about.about1{grid-template-columns:1fr;gap:28px}.about-ph{justify-self:start}}
+@media (max-width:900px){.about.about1{grid-template-columns:1fr;gap:28px}.about-ph{justify-self:start}.hero-row{gap:28px}.hero-row .hero-mid{margin-bottom:0}}
 .foot>.pw{margin-top:26px}
 .foot .pw .upd{color:var(--mu2)}
+.sbr-h .sbr-y{font-size:13px;font-weight:700;color:var(--acc2,var(--acc));letter-spacing:.04em}
+.stat .k [data-k="anoh"]{color:var(--acc2,var(--acc));font-weight:600}
