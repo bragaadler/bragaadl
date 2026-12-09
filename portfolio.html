@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://www.adlerbraga.com/assets/img/og/portfolio.jpg">
 <meta name="theme-color" content="#07090C">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/site.css?v=202612091755">
+<link rel="stylesheet" href="assets/css/site.css?v=202612091757">
 </head>
 <body>
 <header class="bar">
@@ -248,7 +248,7 @@ AB.load('data/tenis.json').then(T => {
     if (i === ativos.length && apos.length) { const h = document.createElement('div'); h.className = 'tn-h'; h.textContent = 'Aposentados'; box.append(h); }
     const c = document.createElement('div'); c.className = 'tn reveal in' + (t.corridas_2026 ? '' : ' off');
     const ult = t.ultimo ? t.ultimo.split('-').reverse().join('/') : null;
-    c.innerHTML = `<div class="mk">${t.marca}</div><div class="md">${t.modelo}</div><div class="km">${AB.br(t.km_total)}<small>km</small></div><div class="bar"><i style="width:${Math.max(3, t.km_total / max * 100)}%"></i></div><div class="sb">${t.corridas_2026 ? `${AB.br(t.corridas_2026)} corridas e ${AB.br(t.km_2026)} km em 2026${ult ? ' · último uso ' + ult : ''}` : 'Aposentado · sem uso em 2026'}</div>`;
+    c.innerHTML = `<div class="mk">${t.marca}</div><div class="md">${t.modelo}</div><div class="km">${AB.br(t.km_total)}<small>km</small></div><div class="tbar"><i style="width:${Math.max(3, t.km_total / max * 100)}%"></i></div><div class="sb">${t.corridas_2026 ? `${AB.br(t.corridas_2026)} corridas e ${AB.br(t.km_2026)} km em 2026${ult ? ' · último uso ' + ult : ''}` : 'Aposentado · sem uso em 2026'}</div>`;
     box.append(c);
   });
 }).catch(() => {});

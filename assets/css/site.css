@@ -437,8 +437,8 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .tn .md{font-weight:700;font-size:18px;margin-top:4px}
 .tn .km{font-size:30px;font-weight:600;margin-top:14px;letter-spacing:-.02em}
 .tn .km small{font-size:14px;color:var(--mu);font-weight:400;margin-left:4px}
-.tn .bar{height:4px;background:var(--ln);margin-top:10px}
-.tn .bar>i{display:block;height:100%;background:var(--acc2)}
+.tn .tbar{height:4px;background:var(--ln);margin-top:10px}
+.tn .tbar>i{display:block;height:100%;background:var(--acc2)}
 .tn .sb{color:var(--mu);font-size:13px;margin-top:10px;line-height:1.5}
 .tn-h{grid-column:1/-1;margin-top:14px;color:var(--mu);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .tn.off{opacity:.55}
