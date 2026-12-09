@@ -485,3 +485,4 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
   .hero-mid .stats{grid-column:1;grid-row:3}
   .hero-sbr{grid-column:2;grid-row:3}
 }
+.sub.just{text-align:justify}
