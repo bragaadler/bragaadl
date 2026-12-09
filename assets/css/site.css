@@ -462,9 +462,9 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .st-btn{display:inline-block;background:#FC4C02;color:#fff;font-size:17px;padding:14px 26px;border-radius:8px;text-decoration:none;transition:filter .2s}
 .st-btn b{font-weight:800;letter-spacing:.02em}
 .st-btn:hover{filter:brightness(1.08)}
-.about.about1{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.about.about1{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
 .about-ph{margin:0;justify-self:end}
-.about-ph img{display:block;width:100%;max-width:440px;height:auto;border-radius:4px}
+.about-ph img{display:block;width:100%;max-width:262px;height:auto;border-radius:4px}
 .about-ph figcaption{margin-top:12px;font-size:13px;color:var(--mu)}
 .hero-sbr{justify-self:stretch;align-self:end}
 .hero-sbr .sbr{max-width:none;margin-top:0}
