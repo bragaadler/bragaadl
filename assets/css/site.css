@@ -473,3 +473,15 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 .foot .pw .upd{color:var(--mu2)}
 .sbr-h .sbr-y{font-size:13px;font-weight:700;color:var(--acc2,var(--acc));letter-spacing:.04em}
 .stat .k [data-k="anoh"]{color:var(--acc2,var(--acc));font-weight:600}
+/* redes ao lado do nome (desktop) */
+@media (min-width:901px){
+  .hero-row{gap:0 64px;align-items:start}
+  .hero-mid{display:contents}
+  .hero-mid h1{grid-column:1;grid-row:1}
+  .hero-mid .lead{grid-column:1;grid-row:2}
+  .hero-mid .socials{grid-column:2;grid-row:1/3;align-self:center;margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hero-mid .socials a{padding:14px 20px;font-size:15px;gap:12px;justify-content:flex-start}
+  .hero-mid .socials svg{width:19px;height:19px}
+  .hero-mid .stats{grid-column:1;grid-row:3}
+  .hero-sbr{grid-column:2;grid-row:3}
+}
