@@ -59,7 +59,7 @@ export default async function handler(req, res) {
     b = b || {};
     const nome = limpaNome(b.nome);
     const pontos = Math.floor(Number(b.pontos));
-    const fase = Math.min(3, Math.max(1, Math.floor(Number(b.fase)) || 1));
+    const fase = Math.min(4, Math.max(1, Math.floor(Number(b.fase)) || 1));
     if (!nome) { res.status(400).json({ erro: 'Nome inválido' }); return; }
     if (!Number.isFinite(pontos) || pontos < 0 || pontos > MAX) { res.status(400).json({ erro: 'Pontuação inválida' }); return; }
 
