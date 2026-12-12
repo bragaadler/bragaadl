@@ -1323,7 +1323,7 @@ function draw(){
   text('MISSÃO',W/2,SAFE_T+H*.05,36*u,c,{font:TF,w:400,stroke:sc,sw:6});
   text(win?'CUMPRIDA!':'FRACASSADA',W/2,SAFE_T+H*.05+38*u,Math.min(36*u,W/8),c,{font:TF,w:400,stroke:sc,sw:6});
   text(score.toLocaleString('pt-BR'),W/2,SAFE_T+H*.05+92*u,44*u,'#ffd34d',{font:TF,w:400,stroke:'#000',sw:6});
-  text(win?'A cidade, a mata, a estrada e o rio estão livres do crime.':`Chegou à fase ${phase+1} · ${envName().toLowerCase()}`,W/2,SAFE_T+H*.05+126*u,Math.min(14*u,W/28),'#dfe8c8',{w:600});
+  if(!win)text(`Chegou à fase ${phase+1} · ${envName().toLowerCase()}`,W/2,SAFE_T+H*.05+126*u,Math.min(14*u,W/28),'#dfe8c8',{w:600});
  }
  syncUI();
  pauseBtn.style.display=state==='play'?'block':'none';
