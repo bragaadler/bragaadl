@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1b1f14">
 <title>Los Gafanhotões</title>
-<meta name="description" content="Los Gafanhotões: jogo de ação em que um gafanhoto soldado enfrenta o crime na cidade, na mata e na estrada.">
+<meta name="description" content="Los Gafanhotões: jogo de ação em que um gafanhoto soldado enfrenta o crime na cidade, na mata e na estrada. Coloque seu nome e entre no ranking.">
 <meta property="og:title" content="Los Gafanhotões">
-<meta property="og:description" content="Jogo de ação: o gafanhoto soldado contra o crime na cidade, na mata e na estrada.">
+<meta property="og:description" content="Jogo de ação: o gafanhoto soldado contra o crime na cidade, na mata e na estrada. Entre no ranking!">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.adlerbraga.com/jogo/los-gafanhotoes/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,12 +21,48 @@ canvas{display:block;position:absolute;left:0;top:0}
 .btns{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:8px}
 .btns button{width:52px;height:44px;border:0;border-radius:12px;background:rgba(0,0,0,.4);color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer}
 .btns button:focus-visible{outline:2px solid #ffd34d}
+.ov{position:fixed;left:50%;transform:translateX(-50%);width:min(92vw,420px);box-sizing:border-box;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef3e6;touch-action:auto}
+[hidden]{display:none!important}
+#start{bottom:calc(env(safe-area-inset-bottom) + 66px);display:grid;gap:10px}
+#start label{font:400 15px "Black Ops One",Impact,sans-serif;color:#c8ff8a;letter-spacing:.5px}
+#nome{height:52px;border-radius:12px;border:2px solid #4f6b2a;background:rgba(10,14,8,.85);color:#fff;font-size:18px;padding:0 14px;outline:none;width:100%;box-sizing:border-box}
+#nome:focus{border-color:#c8ff8a}
+.big{height:54px;border:0;border-radius:12px;background:#c8ff8a;color:#0b2a08;font:400 22px "Black Ops One",Impact,sans-serif;cursor:pointer;width:100%}
+.big:focus-visible,.link:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.link{height:44px;border:1px solid rgba(200,255,138,.4);border-radius:12px;background:rgba(10,14,8,.6);color:#c8ff8a;font:600 15px system-ui,sans-serif;cursor:pointer;width:100%}
+.hint{margin:0;font-size:13px;color:#b9c4a8;text-align:center}
+.err{margin:0;font-size:14px;color:#ffb3a0;text-align:center;min-height:0}
+#rank{top:calc(env(safe-area-inset-top) + var(--rt,34vh));bottom:calc(env(safe-area-inset-bottom) + 66px);display:flex;flex-direction:column;gap:10px;background:rgba(10,14,8,.93);border:1px solid #3d5a2a;border-radius:16px;padding:14px}
+#rank h2{margin:0;font:400 22px "Black Ops One",Impact,sans-serif;color:#ffd34d;text-align:center}
+#rmsg{margin:0;text-align:center;font-size:14px;color:#dfe8c8}
+#rlist{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;min-height:0}
+#rlist li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
+#rlist li.me{background:rgba(255,211,77,.16);border-radius:8px;color:#ffd34d}
+#rlist .pos{font:400 15px "Black Ops One",Impact,sans-serif;color:#c8ff8a;text-align:right}
+#rlist .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rlist .fs{font-size:12px;color:#b9c4a8}
+#rlist .pt{font:400 15px "Black Ops One",Impact,sans-serif;text-align:right;min-width:5.5em}
+.rbtns{display:grid;gap:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="safe"></div>
+<div id="start" class="ov" hidden>
+ <label for="nome">SEU NOME DE GUERRA</label>
+ <input id="nome" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="Digite seu nome" enterkeyhint="go">
+ <p class="err" id="nerr"></p>
+ <button id="go" class="big">JOGAR</button>
+ <button id="verRank" class="link">Ver ranking</button>
+ <p class="hint">Arraste o dedo para mover. Ele atira sozinho.</p>
+</div>
+<div id="rank" class="ov" hidden>
+ <h2>RANKING</h2>
+ <p id="rmsg"></p>
+ <ol id="rlist"></ol>
+ <div class="rbtns"><button id="again" class="big">JOGAR DE NOVO</button><button id="rclose" class="link">Voltar</button></div>
+</div>
 <div class="btns"><button id="pause" aria-label="Pausar">pausa</button><button id="mute" aria-label="Som">som</button></div>
 <script>
 {
@@ -642,11 +678,63 @@ function vib(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 
 /* ================= input ================= */
 let dragging=false,lpx=0,lpy=0;const keys={};
-function primary(){initAudio();if(state==='menu')startGame();else if(state==='over'||state==='win'){if(stateTime>1)startGame();}else if(paused)paused=false;}
+function primary(){initAudio();if(state==='menu'){if(!rankOpen)tryStart();}else if(paused)paused=false;}
+/* ================= nome e ranking ================= */
+const API='/api/ranking';
+const $=id=>document.getElementById(id);
+const startEl=$('start'),rankEl=$('rank'),nomeEl=$('nome'),nerr=$('nerr'),rlist=$('rlist'),rmsg=$('rmsg'),againBtn=$('again'),rclose=$('rclose');
+let myName=load('lg_nome',''),rankOpen=false,rankData=null,sent=false,uiState='';
+nomeEl.value=myName;
+function cleanName(n){return String(n||'').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16);}
+function tryStart(){
+ initAudio();
+ const n=cleanName(nomeEl.value);
+ if(n.length<2){nerr.textContent='Digite um nome com pelo menos 2 letras.';startEl.hidden=false;rankOpen=false;rankEl.hidden=true;nomeEl.focus();return;}
+ nerr.textContent='';myName=n;nomeEl.value=n;save('lg_nome',n);nomeEl.blur();
+ rankOpen=false;sent=false;rankData=null;startGame();syncUI(true);
+}
+function fmt(n){return Number(n).toLocaleString('pt-BR');}
+function renderRank(){
+ rlist.textContent='';
+ const top=rankData&&rankData.top||[];
+ if(rankData&&!top.length)rmsg.textContent='Ninguém no ranking ainda. Seja o primeiro!';
+ top.forEach((r,i)=>{const li=document.createElement('li');if(myName&&r.nome.toLowerCase()===myName.toLowerCase())li.className='me';
+  const a=document.createElement('span');a.className='pos';a.textContent=(i+1)+'º';
+  const b=document.createElement('span');b.className='nm';b.textContent=r.nome;
+  const c=document.createElement('span');c.className='fs';c.textContent=r.venceu?'zerou':'fase '+r.fase;
+  const d=document.createElement('span');d.className='pt';d.textContent=fmt(r.pontos);
+  li.append(a,b,c,d);rlist.appendChild(li);});
+}
+async function fetchRank(post){
+ rmsg.textContent=post?'Enviando sua pontuação…':'Carregando ranking…';rankData=null;renderRank();
+ try{
+  const r=post?await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(post)}):await fetch(API+(myName?'?nome='+encodeURIComponent(myName):''),{cache:'no-store'});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.erro||'erro');
+  rankData=j;
+  rmsg.textContent=j.posicao&&myName?(post&&j.recorde?'Novo recorde pessoal! ':'')+`${myName}, você está em ${j.posicao}º lugar`+(post&&!j.recorde?` (seu melhor: ${fmt(j.melhor)})`:'')+'.':(myName?'':'Os melhores soldados:');
+  if(rankData.top&&!rankData.top.length)rmsg.textContent='Ninguém no ranking ainda. Seja o primeiro!';
+ }catch(e){rmsg.textContent=location.hostname.endsWith('adlerbraga.com')?'Não deu para carregar o ranking agora. Tente de novo mais tarde.':'O ranking online funciona no site adlerbraga.com/jogo.';}
+ renderRank();
+}
+function openRank(){rankOpen=true;startEl.hidden=true;rankEl.style.setProperty('--rt','24vh');rankEl.hidden=false;againBtn.hidden=true;rclose.hidden=false;fetchRank(null);}
+$('go').addEventListener('click',tryStart);
+$('verRank').addEventListener('click',()=>{initAudio();openRank();});
+rclose.addEventListener('click',()=>{rankOpen=false;syncUI(true);});
+againBtn.addEventListener('click',tryStart);
+for(const el of[startEl,rankEl]){el.addEventListener('pointerdown',e=>e.stopPropagation());}
+function syncUI(force){
+ const k=state+(rankOpen?'R':'');if(k===uiState&&!force)return;uiState=k;
+ if(state==='menu'){if(!rankOpen){startEl.hidden=false;rankEl.hidden=true;}}
+ else if(state==='over'||state==='win'){
+  startEl.hidden=true;rankEl.hidden=false;rankEl.style.setProperty('--rt','34vh');againBtn.hidden=false;rclose.hidden=true;
+  if(!sent){sent=true;fetchRank({nome:myName,pontos:score,fase:phase+1,venceu:state==='win'});}
+ }else{startEl.hidden=true;rankEl.hidden=true;}
+}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();dragging=true;lpx=e.clientX;lpy=e.clientY;primary();});
 cv.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lpx,dy=e.clientY-lpy;lpx=e.clientX;lpy=e.clientY;if(state==='play'&&!paused&&player){player.x+=dx*1.2;player.y+=dy*1.2;}});
 addEventListener('pointerup',()=>dragging=false);addEventListener('pointercancel',()=>dragging=false);
-addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key==='Enter'){if(state!=='play'||paused)primary();e.preventDefault();}if((e.key==='p'||e.key==='Escape')&&state==='play')paused=!paused;});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'){e.preventDefault();tryStart();}return;}keys[e.key]=true;if(e.key===' '||e.key==='Enter'){if(state!=='play'||paused)primary();e.preventDefault();}if((e.key==='p'||e.key==='Escape')&&state==='play')paused=!paused;});
 addEventListener('keyup',e=>{keys[e.key]=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')paused=true;});
 addEventListener('resize',resize);
@@ -1017,22 +1105,17 @@ function draw(){
  else if(state==='menu'){
   const q=ctx.createLinearGradient(0,0,0,H);q.addColorStop(0,'rgba(10,14,8,.78)');q.addColorStop(.5,'rgba(10,14,8,.35)');q.addColorStop(1,'rgba(10,14,8,.85)');ctx.fillStyle=q;ctx.fillRect(0,0,W,H);
   title(SAFE_T+H*.08,tsz);
-  const hs=Math.min(H*.42/290,W*.82/222)/S;blit(heroFrontSpr(),W/2-14*S*hs,H*.6,hs,Math.sin(T*1.5)*.015);
-  ctx.globalAlpha=.6+.4*Math.sin(T*4);text('TOQUE PARA COMEÇAR',W/2,H*.86,22*u,'#fff',{font:TF,w:400,stroke:'#000',sw:4});ctx.globalAlpha=1;
-  text('Arraste o dedo para mover. Ele atira sozinho.',W/2,H*.91,14*u,'#dfe8c8',{w:600});
-  if(best>0)text('RECORDE: '+best.toLocaleString('pt-BR'),W/2,H*.95,15*u,'#ffd34d',{font:TF,w:400});
+  if(!rankOpen){const hs=Math.min((H-300-SAFE_T)*.62/290,W*.7/222)/S;blit(heroFrontSpr(),W/2-14*S*hs,SAFE_T+H*.2+166*S*hs,hs,Math.sin(T*1.5)*.015);}
  }else{
   const win=state==='win';
   ctx.fillStyle=win?'rgba(8,20,6,.72)':'rgba(10,12,8,.72)';ctx.fillRect(0,0,W,H);
   const c=win?'#c8ff8a':'#ff6a4a',sc=win?'#0b2a08':'#2a0a05';
-  text('MISSÃO',W/2,SAFE_T+H*.1,44*u,c,{font:TF,w:400,stroke:sc,sw:6});
-  text(win?'CUMPRIDA!':'FRACASSADA',W/2,SAFE_T+H*.1+46*u,44*u,c,{font:TF,w:400,stroke:sc,sw:6});
-  const hs=Math.min(H*.3/290,W*.6/222)/S;blit(heroFrontSpr(),W/2-14*S*hs,H*.5,hs);
-  text(score.toLocaleString('pt-BR'),W/2,H*.7,52*u,'#ffd34d',{font:TF,w:400,stroke:'#000',sw:6});
-  text(win?'A cidade, a mata e a estrada estão livres do crime.':`Chegou à fase ${phase+1} · ${envName().toLowerCase()}`,W/2,H*.76,Math.min(15*u,W/27),'#dfe8c8',{w:600});
-  text(newBest?'NOVO RECORDE!':'RECORDE: '+best.toLocaleString('pt-BR'),W/2,H*.81,18*u,newBest?'#c8ff8a':'#fff',{font:TF,w:400});
-  if(stateTime>1){ctx.globalAlpha=.6+.4*Math.sin(T*4);text('TOQUE PARA JOGAR DE NOVO',W/2,H*.9,19*u,'#fff',{font:TF,w:400,stroke:'#000',sw:4});ctx.globalAlpha=1;}
+  text('MISSÃO',W/2,SAFE_T+H*.05,36*u,c,{font:TF,w:400,stroke:sc,sw:6});
+  text(win?'CUMPRIDA!':'FRACASSADA',W/2,SAFE_T+H*.05+38*u,Math.min(36*u,W/8),c,{font:TF,w:400,stroke:sc,sw:6});
+  text(score.toLocaleString('pt-BR'),W/2,SAFE_T+H*.05+92*u,44*u,'#ffd34d',{font:TF,w:400,stroke:'#000',sw:6});
+  text(win?'A cidade, a mata e a estrada estão livres do crime.':`Chegou à fase ${phase+1} · ${envName().toLowerCase()}`,W/2,SAFE_T+H*.05+126*u,Math.min(14*u,W/28),'#dfe8c8',{w:600});
  }
+ syncUI();
  pauseBtn.style.display=state==='play'?'block':'none';
  pauseBtn.textContent=paused?'voltar':'pausa';
 }
