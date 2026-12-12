@@ -1,9 +1,10 @@
 // Ranking online do jogo Los Gafanhotões (/jogo/los-gafanhotoes).
 // Guarda a melhor pontuação de cada nome num banco Upstash Redis ligado ao projeto na Vercel.
 // GET  /api/ranking?nome=Fulano  → top 20 e, se houver nome, a posição dele
-// POST /api/ranking {nome, pontos, fase, venceu} → grava se for recorde do nome e devolve o top 20
+// POST /api/ranking {nome, pontos, fase, venceu, heroi} → grava se for recorde do nome e devolve o top 20
 const BASE = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const HEROIS = ['Bandana', 'Gorro', 'Ninja', 'Lenço', 'Tanque'];
 const KEY = 'lg:rank', INFO = 'lg:info', MAX = 3000000, TOP = 20, LIMITE_POR_MINUTO = 15;
 
 async function redis(cmds) {
@@ -31,7 +32,7 @@ async function top() {
   return ids.map((id, i) => {
     let inf = {};
     try { inf = JSON.parse(infos[i] || '{}'); } catch { inf = {}; }
-    return { nome: inf.nome || id, pontos: Number(z[i * 2 + 1]), fase: inf.fase || 1, venceu: !!inf.venceu };
+    return { nome: inf.nome || id, pontos: Number(z[i * 2 + 1]), fase: inf.fase || 1, venceu: !!inf.venceu, heroi: inf.heroi || '' };
   });
 }
 
@@ -73,7 +74,7 @@ export default async function handler(req, res) {
     if (recorde) {
       await redis([
         ['ZADD', KEY, String(pontos), id],
-        ['HSET', INFO, id, JSON.stringify({ nome, fase, venceu: !!b.venceu, quando: Date.now() })]
+        ['HSET', INFO, id, JSON.stringify({ nome, fase, venceu: !!b.venceu, heroi: HEROIS.includes(b.heroi) ? b.heroi : '', quando: Date.now() })]
       ]);
     }
     res.status(200).json({ top: await top(), ...(await posicao(id)), recorde });
