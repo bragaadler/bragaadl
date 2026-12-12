@@ -30,8 +30,17 @@ canvas{display:block;position:absolute;left:0;top:0}
 #heroes canvas{position:static;width:100%;height:100%;display:block}
 #heroes span{position:absolute;left:0;right:0;bottom:0;padding:2px 0 3px;background:rgba(5,8,4,.78);font:400 13px "Black Ops One",Impact,sans-serif;color:#fff;letter-spacing:.5px}
 #heroes button[aria-pressed=true] span{color:#ffd34d}
-#perk{margin:0;text-align:center;font-size:14px;color:#dfe8c8;min-height:1.4em}
-#perk b{font:400 16px "Black Ops One",Impact,sans-serif;color:#ffd34d;font-weight:400}
+#info{background:rgba(10,14,8,.88);border:1px solid #3d5a2a;border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+#info .ih{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#iname{font:400 20px "Black Ops One",Impact,sans-serif;color:#ffd34d}
+#iperk{font-size:13px;font-weight:700;color:#c8ff8a}
+#idesc{margin:0;font-size:13px;line-height:1.35;color:#dfe8c8}
+#ibars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+#ibars div{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#b9c4a8;white-space:nowrap}
+#ibars i{display:flex;gap:3px}
+#ibars i b{width:9px;height:7px;border-radius:2px;background:rgba(255,255,255,.14)}
+#ibars i b.on{background:#c8ff8a}
+@media (max-height:700px){#start .hint{display:none}#heroes button{aspect-ratio:auto;height:58px}}
 #fim{position:fixed;inset:0;background:#050604;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 20px);animation:fimIn 1.6s ease both;touch-action:auto}
 #fim img{width:100%;max-width:760px;max-height:58vh;object-fit:cover;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #fim p{margin:0;max-width:640px;text-align:center;font:400 clamp(20px,5.6vw,32px)/1.25 "Black Ops One",Impact,sans-serif;color:#f2f2ea}
@@ -68,7 +77,11 @@ canvas{display:block;position:absolute;left:0;top:0}
 <div id="start" class="ov" hidden>
  <label id="hl">ESCOLHA SEU GAFANHOTÃO</label>
  <div id="heroes" role="group" aria-labelledby="hl"></div>
- <p id="perk"></p>
+ <div id="info" aria-live="polite">
+  <div class="ih"><b id="iname"></b><span id="iperk"></span></div>
+  <p id="idesc"></p>
+  <div id="ibars"></div>
+ </div>
  <input id="nome" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="Seu nome de guerra" aria-label="Seu nome de guerra" enterkeyhint="go">
  <p class="err" id="nerr"></p>
  <button id="go" class="big">JOGAR</button>
@@ -172,11 +185,11 @@ function rifle(){
 }
 let HOL='#0f2e0e',HG='#3a9a35',HGL='#7ad866',HGD='#1f5e1c',HGM='#2e8a2b';
 const HEROES=[
- {id:'bandana',nome:'DBT',perk:'Equilibrado em tudo',pal:['#3a9a35','#7ad866','#1f5e1c','#2e8a2b'],fire:1,dmg:1,spd:1,wl:1,sh:0},
- {id:'gorro',nome:'ROB',perk:'Atira mais rápido',pal:['#3f8a3a','#74c766','#1d4f1b','#2f7a2d'],fire:.75,dmg:1,spd:1,wl:1,sh:0},
- {id:'ninja',nome:'AJA',perk:'Mais veloz e começa com escudo',pal:['#6a9e2e','#a6d45a','#3b5f17','#5a8a26'],fire:1,dmg:1,spd:1.4,wl:1,sh:8},
- {id:'lenco',nome:'GOB',perk:'Começa com a arma no nível 2',pal:['#5f8a3a','#94c06a','#344f1e','#4d7530'],fire:1,dmg:1,spd:1,wl:2,sh:0},
- {id:'tanque',nome:'NEQ',perk:'Tiro mais forte, porém mais lento',pal:['#2f7d4a','#62b67c','#174a2a','#256a3c'],fire:1.6,dmg:2,spd:.95,wl:1,sh:0,vest:1},
+ {id:'bandana',nome:'DBT',desc:'O original. Bom em tudo e sem ponto fraco: ideal para quem está começando.',st:[3,3,3,3],perk:'Equilibrado em tudo',pal:['#3a9a35','#7ad866','#1f5e1c','#2e8a2b'],fire:1,dmg:1,spd:1,wl:1,sh:0},
+ {id:'gorro',nome:'ROB',desc:'Dedo nervoso: atira cerca de 33% mais rápido que os outros gafanhotões.',st:[5,3,3,2],perk:'Atira mais rápido',pal:['#3f8a3a','#74c766','#1d4f1b','#2f7a2d'],fire:.75,dmg:1,spd:1,wl:1,sh:0},
+ {id:'ninja',nome:'AJA',desc:'Silencioso e ligeiro: anda 40% mais rápido e começa a partida com 8 segundos de escudo.',st:[3,3,5,4],perk:'Mais veloz e começa com escudo',pal:['#6a9e2e','#a6d45a','#3b5f17','#5a8a26'],fire:1,dmg:1,spd:1.4,wl:1,sh:8},
+ {id:'lenco',nome:'GOB',desc:'Entra na missão com a arma no nível 2, atirando dois tiros de uma vez. Se for atingido, perde um nível.',st:[3,4,3,2],perk:'Começa com a arma no nível 2',pal:['#5f8a3a','#94c06a','#344f1e','#4d7530'],fire:1,dmg:1,spd:1,wl:2,sh:0},
+ {id:'tanque',nome:'NEQ',desc:'Cada bala vale por duas: dano dobrado e tiro mais grosso, mas atira mais devagar e anda um pouco mais lento.',st:[1,5,2,3],perk:'Tiro mais forte, porém mais lento',pal:['#2f7d4a','#62b67c','#174a2a','#256a3c'],fire:1.6,dmg:2,spd:.95,wl:1,sh:0,vest:1},
 ];
 function usePal(c){[HG,HGL,HGD,HGM]=c.pal;}
 function heroEyes(){
@@ -778,8 +791,13 @@ const API='/api/ranking';
 const $=id=>document.getElementById(id);
 const startEl=$('start'),rankEl=$('rank'),nomeEl=$('nome'),nerr=$('nerr'),rlist=$('rlist'),rmsg=$('rmsg'),againBtn=$('again'),rclose=$('rclose');
 let myName=load('lg_nome',''),rankOpen=false,rankData=null,sent=false,uiState='',fimDone=false;
-const heroesEl=$('heroes'),perkEl=$('perk'),fimEl=$('fim');
-function setPerk(){perkEl.textContent='';const b=document.createElement('b');b.textContent=hero.nome;perkEl.append(b,' · '+hero.perk);}
+const heroesEl=$('heroes'),fimEl=$('fim');
+const STATN=['Cadência','Poder de fogo','Velocidade','Proteção'];
+function setPerk(){
+ $('iname').textContent=hero.nome;$('iperk').textContent=hero.perk;$('idesc').textContent=hero.desc;
+ const bars=$('ibars');bars.textContent='';
+ hero.st.forEach((v,i)=>{const d=document.createElement('div');d.setAttribute('aria-label',STATN[i]+': '+v+' de 5');const l=document.createElement('span');l.textContent=STATN[i];const pips=document.createElement('i');for(let k=0;k<5;k++){const b=document.createElement('b');if(k<v)b.className='on';pips.appendChild(b);}d.append(l,pips);bars.appendChild(d);});
+}
 function buildHeroes(){
  heroesEl.textContent='';
  HEROES.forEach(c=>{const bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-label',c.nome+': '+c.perk);bt.setAttribute('aria-pressed',c===hero?'true':'false');
@@ -1231,7 +1249,7 @@ function draw(){
  else if(state==='menu'){
   const q=ctx.createLinearGradient(0,0,0,H);q.addColorStop(0,'rgba(10,14,8,.78)');q.addColorStop(.5,'rgba(10,14,8,.35)');q.addColorStop(1,'rgba(10,14,8,.85)');ctx.fillStyle=q;ctx.fillRect(0,0,W,H);
   title(SAFE_T+H*.08,tsz);
-  if(!rankOpen){const top=SAFE_T+H*.08+tsz*1.45,bot=(startEl.hidden?H*.8:startEl.getBoundingClientRect().top)-6,hs=Math.max(.05,Math.min((bot-top)/290,W*.7/222)/S);blit(heroFrontSpr(),W/2-14*S*hs,top+166*S*hs,hs,Math.sin(T*1.5)*.015);}
+  if(!rankOpen){const top=SAFE_T+H*.08+tsz*1.45,bot=(startEl.hidden?H*.8:startEl.getBoundingClientRect().top)-6,hs=Math.max(.05,Math.min((bot-top)/290,W*.7/222)/S);if(bot-top>90)blit(heroFrontSpr(),W/2-14*S*hs,top+166*S*hs,hs,Math.sin(T*1.5)*.015);}
  }else{
   const win=state==='win';
   ctx.fillStyle=win?'rgba(8,20,6,.72)':'rgba(10,12,8,.72)';ctx.fillRect(0,0,W,H);
