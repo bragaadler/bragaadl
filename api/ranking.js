@@ -18,7 +18,7 @@ async function redis(cmds) {
 }
 
 function limpaNome(n) {
-  n = String(n || '').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  n = String(n || '').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
   return n.length >= 2 ? n : null;
 }
 const chave = n => n.toLowerCase();
