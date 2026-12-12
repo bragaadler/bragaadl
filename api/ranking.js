@@ -4,7 +4,7 @@
 // POST /api/ranking {nome, pontos, fase, venceu, heroi} → grava se for recorde do nome e devolve o top 20
 const BASE = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const HEROIS = ['Bandana', 'Gorro', 'Ninja', 'Lenço', 'Tanque'];
+const HEROIS = ['DBT', 'ROB', 'AJA', 'GOB', 'NEQ'];
 const KEY = 'lg:rank', INFO = 'lg:info', MAX = 3000000, TOP = 20, LIMITE_POR_MINUTO = 15;
 
 async function redis(cmds) {

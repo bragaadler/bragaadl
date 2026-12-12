@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1b1f14">
 <title>Los Gafanhotões</title>
-<meta name="description" content="Los Gafanhotões: escolha seu gafanhotão e enfrente o crime na cidade, na mata e na estrada. Coloque seu nome e entre no ranking.">
+<meta name="description" content="Los Gafanhotões: escolha entre DBT, ROB, AJA, GOB e NEQ e enfrente o crime na cidade, na mata e na estrada. Coloque seu nome e entre no ranking.">
 <meta property="og:title" content="Los Gafanhotões">
 <meta property="og:description" content="Escolha seu gafanhotão e enfrente o crime na cidade, na mata e na estrada. Entre no ranking!">
 <meta property="og:type" content="website">
@@ -25,9 +25,11 @@ canvas{display:block;position:absolute;left:0;top:0}
 [hidden]{display:none!important}
 #start{bottom:calc(env(safe-area-inset-bottom) + 62px);display:grid;gap:9px}
 #heroes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-#heroes button{aspect-ratio:1;padding:0;border:2px solid rgba(200,255,138,.25);border-radius:12px;background:rgba(10,14,8,.75);cursor:pointer;overflow:hidden;min-height:44px}
+#heroes button{position:relative;aspect-ratio:1;padding:0;border:2px solid rgba(200,255,138,.25);border-radius:12px;background:rgba(10,14,8,.75);cursor:pointer;overflow:hidden;min-height:44px}
 #heroes button[aria-pressed=true]{border-color:#ffd34d;background:rgba(255,211,77,.18)}
 #heroes canvas{position:static;width:100%;height:100%;display:block}
+#heroes span{position:absolute;left:0;right:0;bottom:0;padding:2px 0 3px;background:rgba(5,8,4,.78);font:400 13px "Black Ops One",Impact,sans-serif;color:#fff;letter-spacing:.5px}
+#heroes button[aria-pressed=true] span{color:#ffd34d}
 #perk{margin:0;text-align:center;font-size:14px;color:#dfe8c8;min-height:1.4em}
 #perk b{font:400 16px "Black Ops One",Impact,sans-serif;color:#ffd34d;font-weight:400}
 #fim{position:fixed;inset:0;background:#050604;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 20px);animation:fimIn 1.6s ease both;touch-action:auto}
@@ -170,11 +172,11 @@ function rifle(){
 }
 let HOL='#0f2e0e',HG='#3a9a35',HGL='#7ad866',HGD='#1f5e1c',HGM='#2e8a2b';
 const HEROES=[
- {id:'bandana',nome:'Bandana',perk:'Equilibrado em tudo',pal:['#3a9a35','#7ad866','#1f5e1c','#2e8a2b'],fire:1,dmg:1,spd:1,wl:1,sh:0},
- {id:'gorro',nome:'Gorro',perk:'Atira mais rápido',pal:['#3f8a3a','#74c766','#1d4f1b','#2f7a2d'],fire:.75,dmg:1,spd:1,wl:1,sh:0},
- {id:'ninja',nome:'Ninja',perk:'Mais veloz e começa com escudo',pal:['#6a9e2e','#a6d45a','#3b5f17','#5a8a26'],fire:1,dmg:1,spd:1.4,wl:1,sh:8},
- {id:'lenco',nome:'Lenço',perk:'Começa com a arma no nível 2',pal:['#5f8a3a','#94c06a','#344f1e','#4d7530'],fire:1,dmg:1,spd:1,wl:2,sh:0},
- {id:'tanque',nome:'Tanque',perk:'Tiro mais forte, porém mais lento',pal:['#2f7d4a','#62b67c','#174a2a','#256a3c'],fire:1.6,dmg:2,spd:.95,wl:1,sh:0,vest:1},
+ {id:'bandana',nome:'DBT',perk:'Equilibrado em tudo',pal:['#3a9a35','#7ad866','#1f5e1c','#2e8a2b'],fire:1,dmg:1,spd:1,wl:1,sh:0},
+ {id:'gorro',nome:'ROB',perk:'Atira mais rápido',pal:['#3f8a3a','#74c766','#1d4f1b','#2f7a2d'],fire:.75,dmg:1,spd:1,wl:1,sh:0},
+ {id:'ninja',nome:'AJA',perk:'Mais veloz e começa com escudo',pal:['#6a9e2e','#a6d45a','#3b5f17','#5a8a26'],fire:1,dmg:1,spd:1.4,wl:1,sh:8},
+ {id:'lenco',nome:'GOB',perk:'Começa com a arma no nível 2',pal:['#5f8a3a','#94c06a','#344f1e','#4d7530'],fire:1,dmg:1,spd:1,wl:2,sh:0},
+ {id:'tanque',nome:'NEQ',perk:'Tiro mais forte, porém mais lento',pal:['#2f7d4a','#62b67c','#174a2a','#256a3c'],fire:1.6,dmg:2,spd:.95,wl:1,sh:0,vest:1},
 ];
 function usePal(c){[HG,HGL,HGD,HGM]=c.pal;}
 function heroEyes(){
@@ -783,7 +785,7 @@ function buildHeroes(){
  HEROES.forEach(c=>{const bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-label',c.nome+': '+c.perk);bt.setAttribute('aria-pressed',c===hero?'true':'false');
   const cv2=document.createElement('canvas');cv2.width=cv2.height=128;const q=cv2.getContext('2d');const sp=heroFrontSpr(c),k=sp.width/sp._w;
   q.drawImage(sp,(sp._ax-52)*k,(sp._ay-118)*k,120*k,120*k,0,0,128,128);
-  bt.appendChild(cv2);bt.addEventListener('click',()=>{hero=c;save('lg_heroi',c.id);for(const o of heroesEl.children)o.setAttribute('aria-pressed',o===bt?'true':'false');setPerk();});
+  const tag=document.createElement('span');tag.textContent=c.nome;bt.append(cv2,tag);bt.addEventListener('click',()=>{hero=c;save('lg_heroi',c.id);for(const o of heroesEl.children)o.setAttribute('aria-pressed',o===bt?'true':'false');setPerk();});
   heroesEl.appendChild(bt);});
  setPerk();
 }
