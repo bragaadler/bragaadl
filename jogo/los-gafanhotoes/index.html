@@ -34,6 +34,9 @@ canvas{display:block;position:absolute;left:0;top:0}
 #fim img{width:100%;max-width:760px;max-height:58vh;object-fit:cover;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #fim p{margin:0;max-width:640px;text-align:center;font:400 clamp(20px,5.6vw,32px)/1.25 "Black Ops One",Impact,sans-serif;color:#f2f2ea}
 #fim .big{max-width:420px}
+#pmenu{top:50%;transform:translate(-50%,-50%);display:grid;gap:10px;background:rgba(10,14,8,.94);border:1px solid #3d5a2a;border-radius:16px;padding:18px}
+#pmenu h2{margin:0 0 4px;font:400 28px "Black Ops One",Impact,sans-serif;color:#fff;text-align:center}
+#pmenu p{margin:0 0 4px;text-align:center;font-size:14px;color:#b9c4a8}
 @keyframes fimIn{from{opacity:0}to{opacity:1}}
 #start label{font:400 15px "Black Ops One",Impact,sans-serif;color:#c8ff8a;letter-spacing:.5px}
 #nome{height:52px;border-radius:12px;border:2px solid #4f6b2a;background:rgba(10,14,8,.85);color:#fff;font-size:18px;padding:0 14px;outline:none;width:100%;box-sizing:border-box}
@@ -75,6 +78,13 @@ canvas{display:block;position:absolute;left:0;top:0}
  <p id="rmsg"></p>
  <ol id="rlist"></ol>
  <div class="rbtns"><button id="again" class="big">JOGAR DE NOVO</button><button id="rclose" class="link">Voltar</button></div>
+</div>
+<div id="pmenu" class="ov" hidden>
+ <h2>PAUSADO</h2>
+ <p id="pinfo"></p>
+ <button id="pCont" class="big">CONTINUAR</button>
+ <button id="pRest" class="link">Reiniciar fase</button>
+ <button id="pMenu" class="link">Menu inicial</button>
 </div>
 <div id="fim" hidden>
  <img src="fim.jpg" alt="O esquadrão reunido na mata, à beira do rio">
@@ -777,6 +787,17 @@ function buildHeroes(){
   heroesEl.appendChild(bt);});
  setPerk();
 }
+function clearField(){pbs=[];ebs=[];enemies=[];boss=null;parts=[];drops=[];floaters=[];queue=[];combo=0;comboT=0;shake=0;redT=0;whiteT=0;slowT=0;}
+function restartPhase(){
+ if(state!=='play'||!snap)return;
+ clearField();score=snap.score;Object.assign(player,{hp:snap.hp,wlv:snap.wlv,shield:snap.shield,inv:1,fireT:.3,x:W/2,y:H-140*S,px:W/2,tilt:0});
+ setupEnv();paused=false;setStage('intro');syncUI(true);
+}
+function toMenu(){clearField();state='menu';stateTime=0;paused=false;rankOpen=false;env='city';phase=0;setupEnv();syncUI(true);}
+$('pCont').addEventListener('click',()=>{paused=false;syncUI(true);});
+$('pRest').addEventListener('click',restartPhase);
+$('pMenu').addEventListener('click',toMenu);
+$('pmenu').addEventListener('pointerdown',e=>e.stopPropagation());
 $('fimOk').addEventListener('click',()=>{fimDone=true;syncUI(true);});
 fimEl.addEventListener('pointerdown',e=>e.stopPropagation());
 nomeEl.value=myName;
@@ -819,7 +840,8 @@ rclose.addEventListener('click',()=>{rankOpen=false;if(state!=='menu'){state='me
 againBtn.addEventListener('click',tryStart);
 for(const el of[startEl,rankEl]){el.addEventListener('pointerdown',e=>e.stopPropagation());}
 function syncUI(force){
- const k=state+(rankOpen?'R':'')+(fimDone?'F':'');if(k===uiState&&!force)return;uiState=k;
+ const k=state+(rankOpen?'R':'')+(fimDone?'F':'')+(paused?'P':'');
+ const pm=$('pmenu');pm.hidden=!(state==='play'&&paused);if(!pm.hidden)$('pinfo').textContent=`Fase ${phase+1} · ${envName().toLowerCase()} · ${score.toLocaleString('pt-BR')} pontos`;if(k===uiState&&!force)return;uiState=k;
  fimEl.hidden=!(state==='win'&&!fimDone);
  if(state==='menu'){if(!rankOpen){startEl.hidden=false;rankEl.hidden=true;}}
  else if(state==='win'&&!fimDone){
@@ -834,7 +856,7 @@ function syncUI(force){
 cv.addEventListener('pointerdown',e=>{e.preventDefault();dragging=true;lpx=e.clientX;lpy=e.clientY;primary();});
 cv.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lpx,dy=e.clientY-lpy;lpx=e.clientX;lpy=e.clientY;if(state==='play'&&!paused&&player){player.x+=dx*1.2*hero.spd;player.y+=dy*1.2*hero.spd;}});
 addEventListener('pointerup',()=>dragging=false);addEventListener('pointercancel',()=>dragging=false);
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'){e.preventDefault();tryStart();}return;}keys[e.key]=true;if(e.key===' '||e.key==='Enter'){if(state!=='play'||paused)primary();e.preventDefault();}if((e.key==='p'||e.key==='Escape')&&state==='play')paused=!paused;});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'){e.preventDefault();tryStart();}return;}keys[e.key]=true;if(e.key===' '||e.key==='Enter'){if(state!=='play'||paused)primary();e.preventDefault();}if((e.key==='p'||e.key==='Escape')&&state==='play')paused=!paused;if(paused&&state==='play'){if(e.key==='r')restartPhase();if(e.key==='m')toMenu();}});
 addEventListener('keyup',e=>{keys[e.key]=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')paused=true;});
 addEventListener('resize',resize);
@@ -849,8 +871,10 @@ function startGame(){
  phase=0;env='city';score=0;combo=0;comboT=0;newBest=false;
  player={x:W/2,y:H-140*S,hp:5,inv:0,fireT:.2,wlv:hero.wl,shield:hero.sh,mf:0,fr:0,ft:0,tilt:0,px:W/2};
  pbs=[];ebs=[];enemies=[];boss=null;parts=[];drops=[];floaters=[];queue=[];
- setupEnv();state='play';stateTime=0;paused=false;setStage('intro');
+ setupEnv();state='play';stateTime=0;paused=false;setStage('intro');takeSnap();
 }
+let snap=null;
+function takeSnap(){snap={score,hp:player.hp,wlv:player.wlv,shield:player.shield};}
 function setStage(s){stage=s;stageT=0;if(s==='intro'){phaseT=0;waveT=.5;swapped=false;}if(s==='alert'){alarmT=0;}}
 function finish(win){
  state=win?'win':'over';stateTime=0;
@@ -1014,7 +1038,7 @@ function update(rdt){
   if(phaseT>=PHASE_DUR&&(enemies.length<3||phaseT>PHASE_DUR+6))setStage('alert');}
  else if(stage==='alert'){alarmT-=dt;if(alarmT<=0){sfx('alarm');alarmT=.65;}if(stageT>2.6){spawnBoss();setStage('boss');}}
  else if(stage==='clear'&&stageT>3.2){if(phase>=ENVS.length-1){finish(true);return;}setStage('trans');}
- else if(stage==='trans'){if(stageT>=.6&&!swapped){swapped=true;phase++;env=ENVS[phase];enemies=[];drops=[];queue=[];setupEnv();player.x=W/2;player.y=H-140*S;player.px=player.x;}if(stageT>1.25)setStage('intro');}
+ else if(stage==='trans'){if(stageT>=.6&&!swapped){swapped=true;phase++;env=ENVS[phase];enemies=[];drops=[];queue=[];setupEnv();player.x=W/2;player.y=H-140*S;player.px=player.x;takeSnap();}if(stageT>1.25)setStage('intro');}
  for(const q of queue)q.t-=dt;const due=queue.filter(q=>q.t<=0);queue=queue.filter(q=>q.t>0);for(const q of due)q.fn();
  // player
  const p=player,ox=p.x,hs=heroScale();
@@ -1201,7 +1225,7 @@ function draw(){
  if(whiteT>0){ctx.fillStyle=`rgba(255,255,255,${whiteT*2})`;ctx.fillRect(0,0,W,H);}
  const u=Math.max(S,.85),tsz=Math.min(W*.12,56*u);
  if(state==='play'){hud();banners();
-  if(paused){ctx.fillStyle='rgba(8,12,6,.7)';ctx.fillRect(0,0,W,H);text('PAUSADO',W/2,H*.45,42*u,'#fff',{font:TF,w:400});text('Toque para continuar',W/2,H*.52,18*u,'#dfe8c8',{w:600});}}
+  if(paused){ctx.fillStyle='rgba(8,12,6,.7)';ctx.fillRect(0,0,W,H);}}
  else if(state==='menu'){
   const q=ctx.createLinearGradient(0,0,0,H);q.addColorStop(0,'rgba(10,14,8,.78)');q.addColorStop(.5,'rgba(10,14,8,.35)');q.addColorStop(1,'rgba(10,14,8,.85)');ctx.fillStyle=q;ctx.fillRect(0,0,W,H);
   title(SAFE_T+H*.08,tsz);
