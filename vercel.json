@@ -60,5 +60,17 @@
       "source": "/portfolio",
       "destination": "/portfolio.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/jogo",
+      "destination": "/jogo/los-gafanhotoes/",
+      "permanent": false
+    },
+    {
+      "source": "/jogo/",
+      "destination": "/jogo/los-gafanhotoes/",
+      "permanent": false
+    }
   ]
 }
