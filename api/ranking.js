@@ -41,11 +41,21 @@ async function posicao(id) {
   return r == null ? {} : { posicao: r + 1, melhor: Number(s) };
 }
 
+// Correção única (pedido do dono): tira 15.000 do recorde de "adler" feito antes da regra nova de bônus.
+// Só age se o recorde ainda for 305220, e uma única vez. Remover depois de aplicada.
+async function correcaoAdler() {
+  const [atual] = await redis([['ZSCORE', KEY, 'adler']]);
+  if (Number(atual) !== 305220) return;
+  const [ok] = await redis([['SET', 'lg:mig:adler-15000', '1', 'NX']]);
+  if (ok === 'OK') await redis([['ZADD', KEY, '290220', 'adler']]);
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!BASE || !TOKEN) { res.status(503).json({ erro: 'Ranking ainda não configurado' }); return; }
   try {
     if (req.method === 'GET') {
+      await correcaoAdler();
       const n = limpaNome(req.query && req.query.nome);
       const out = { top: await top() };
       if (n) Object.assign(out, await posicao(chave(n)));
