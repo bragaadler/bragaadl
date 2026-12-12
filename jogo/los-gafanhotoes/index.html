@@ -1016,7 +1016,9 @@ function startGame(){
 }
 let snap=null;
 function takeSnap(){snap={score,hp:player.hp,wlv:player.wlv,shield:player.shield};}
-function setStage(s){stage=s;stageT=0;if(s==='intro'){phaseT=0;waveT=.5;swapped=false;spikes=[];chase=env==='dirt'?{x:W/2,y:-140*S,tx:W/2,t:0,throwT:2.5,shootT:3,pat:0,acc:0,dropT:9}:null;}if(s==='alert'){alarmT=0;}}
+let phaseHits=0;
+const BONUS_MULT=[3,2.5,2,1.5,1.25,1];
+function setStage(s){stage=s;stageT=0;if(s==='intro'){phaseT=0;phaseHits=0;waveT=.5;swapped=false;spikes=[];chase=env==='dirt'?{x:W/2,y:-140*S,tx:W/2,t:0,throwT:2.5,shootT:3,pat:0,acc:0,dropT:9}:null;}if(s==='alert'){alarmT=0;}}
 function finish(win){
  state=win?'win':'over';stateTime=0;
  if(score>best){best=score;save('gs_best3',best);newBest=true;}
@@ -1119,6 +1121,7 @@ function killEnemy(e){
 }
 function hurt(){
  const p=player;if(p.inv>0||p.shield>0||state!=='play')return;
+ phaseHits++;
  if(testMode&&testGod){p.inv=.8;redT=.2;shake=8;sfx('hurt');return;}
  p.hp--;p.inv=1.8;p.wlv=Math.max(1,p.wlv-1);shake=14;redT=.35;sfx('hurt');vib(90);combo=0;
  ebs=ebs.filter(b=>d2(b.x,b.y,p.x,p.y)>(150*S)**2);
@@ -1163,8 +1166,10 @@ function bossPattern(b){
  }
 }
 function phaseClear(){
- const bonus=2000*(phase+1);score+=bonus;
- floaters.push({txt:'BÔNUS +'+bonus,x:W/2,y:H*.55,t:-.6,col:'#ffd34d',size:24,long:1});
+ const m=BONUS_MULT[Math.min(phaseHits,BONUS_MULT.length-1)],bonus=Math.round(2000*(phase+1)*m);score+=bonus;
+ const why=phaseHits===0?'SEM PERDER VIDA! x'+m:(phaseHits===1?'Perdeu 1 vida':'Perdeu '+phaseHits+' vidas')+' · x'+String(m).replace('.',',');
+ floaters.push({txt:'BÔNUS +'+bonus.toLocaleString('pt-BR'),x:W/2,y:H*.55,t:-.6,col:'#ffd34d',size:24,long:1});
+ floaters.push({txt:why,x:W/2,y:H*.55+34*S,t:-.6,col:phaseHits===0?'#c8ff8a':'#fff',size:16,long:1});
  for(const e of enemies)if(!e.ko&&!e.dead){if(VEH[e.type]){e.dead=true;boom(e.x,e.y,.6);}else{e.ko=.001;blood(e.x,e.y,10,.8);}}
  ebs=[];setStage('clear');sfx('clear');
 }
@@ -1201,7 +1206,6 @@ function updChase(dt,spd){
 }
 function chaseEnd(){
  chase.stop=true;spikes=[];ebs=[];
- const bonus=1000*Math.min(5,Math.max(0,player.hp));score+=bonus;
  floaters.push({txt:'REFÉNS RESGATADOS!',x:W/2,y:H*.45,t:-.2,comic:1,size:26,long:1});
  phaseClear();
 }
