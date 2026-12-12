@@ -48,6 +48,15 @@ canvas{display:block;position:absolute;left:0;top:0}
 #pmenu{top:50%;transform:translate(-50%,-50%);display:grid;gap:10px;background:rgba(10,14,8,.94);border:1px solid #3d5a2a;border-radius:16px;padding:18px}
 #pmenu h2{margin:0 0 4px;font:400 28px "Black Ops One",Impact,sans-serif;color:#fff;text-align:center}
 #pmenu p{margin:0 0 4px;text-align:center;font-size:14px;color:#b9c4a8}
+#tpanel{background:rgba(60,10,10,.85);border:1px dashed #ff8a6a;border-radius:12px;padding:8px 10px;display:grid;gap:6px}
+#tpanel .tt{display:flex;justify-content:space-between;align-items:center;font:400 14px "Black Ops One",Impact,sans-serif;color:#ff8a6a}
+#tphases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#tphases button{min-height:40px;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:rgba(0,0,0,.4);color:#fff;font:700 12px/1.1 system-ui,sans-serif;cursor:pointer;padding:2px}
+#tphases button[aria-pressed=true]{background:#ff8a6a;color:#200;border-color:#ff8a6a}
+#tpanel label{display:flex;align-items:center;gap:8px;font-size:14px;color:#fff;min-height:32px}
+#tpanel input{width:20px;height:20px;accent-color:#ff8a6a}
+#tout{border:0;background:none;color:#ffb3a0;font-size:12px;text-decoration:underline;cursor:pointer;min-height:32px}
+#tbadge{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 18px);font:400 12px "Black Ops One",Impact,sans-serif;color:#ff8a6a;background:rgba(0,0,0,.5);padding:4px 8px;border-radius:8px;pointer-events:none}
 @keyframes fimIn{from{opacity:0}to{opacity:1}}
 #start label{font:400 15px "Black Ops One",Impact,sans-serif;color:#c8ff8a;letter-spacing:.5px}
 #nome{height:52px;border-radius:12px;border:2px solid #4f6b2a;background:rgba(10,14,8,.85);color:#fff;font-size:18px;padding:0 14px;outline:none;width:100%;box-sizing:border-box}
@@ -84,6 +93,11 @@ canvas{display:block;position:absolute;left:0;top:0}
  </div>
  <input id="nome" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="Seu nome de guerra" aria-label="Seu nome de guerra" enterkeyhint="go">
  <p class="err" id="nerr"></p>
+<div id="tpanel" hidden>
+  <div class="tt"><span>MODO TESTE</span><button id="tout" type="button">sair do modo teste</button></div>
+  <div id="tphases" role="group" aria-label="Fase inicial"></div>
+  <label><input type="checkbox" id="tgod"> Vidas infinitas</label>
+ </div>
  <button id="go" class="big">JOGAR</button>
  <button id="verRank" class="link">Ver ranking</button>
  <p class="hint">Arraste o dedo para mover. Ele atira sozinho.</p>
@@ -99,6 +113,8 @@ canvas{display:block;position:absolute;left:0;top:0}
  <p id="pinfo"></p>
  <button id="pCont" class="big">CONTINUAR</button>
  <button id="pRest" class="link">Reiniciar fase</button>
+ <button id="pBoss" class="link" hidden>Teste: ir para o chefão / fim da fase</button>
+ <button id="pNext" class="link" hidden>Teste: próxima fase</button>
  <button id="pMenu" class="link">Menu inicial</button>
 </div>
 <div id="fim" hidden>
@@ -106,6 +122,7 @@ canvas{display:block;position:absolute;left:0;top:0}
  <p>Só os mortos conhecem o fim da guerra.</p>
  <button id="fimOk" class="big">VER RANKING</button>
 </div>
+<div id="tbadge" hidden>MODO TESTE</div>
 <div class="btns"><button id="pause" aria-label="Pausar">pausa</button><button id="mute" aria-label="Som">som</button></div>
 <script>
 {
@@ -904,12 +921,34 @@ $('fimOk').addEventListener('click',()=>{fimDone=true;syncUI(true);});
 fimEl.addEventListener('pointerdown',e=>e.stopPropagation());
 nomeEl.value=myName;
 function cleanName(n){return String(n||'').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16);}
+/* ================= modo teste (link secreto) ================= */
+const TKEY='541c967ebdd3fb1ff4c23fab2430fdc14073c4c137284fc76461e42e4184795d';
+let testMode=false,testPhase=0,testGod=false;
+const PNAMES=['Cidade','Mata','Terra','Rodovia','Rio'];
+async function checkTest(){
+ let h=location.hash.slice(1),saved=load('lg_teste','');
+ if(!h.startsWith('teste-')&&!saved)return;
+ try{const key=h.startsWith('teste-')?h:saved;const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(hex===TKEY){testMode=true;save('lg_teste',key);setupTest();}else if(key===saved)save('lg_teste','');}catch(e){}
+}
+function setupTest(){
+ $('tpanel').hidden=!testMode;$('tbadge').hidden=!testMode;$('pBoss').hidden=!testMode;$('pNext').hidden=!testMode;
+ const box=$('tphases');box.textContent='';
+ PNAMES.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+' '+n;b.setAttribute('aria-pressed',i===testPhase?'true':'false');b.addEventListener('click',()=>{testPhase=i;for(const o of box.children)o.setAttribute('aria-pressed',o===b?'true':'false');});box.appendChild(b);});
+}
+$('tgod').addEventListener('change',e=>{testGod=e.target.checked;});
+$('tout').addEventListener('click',()=>{testMode=false;testGod=false;save('lg_teste','');try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setupTest();});
+function jumpPhase(n){clearField();phase=n;env=ENVS[n];setupEnv();Object.assign(player,{x:W/2,y:H-140*S,px:W/2});paused=false;setStage('intro');takeSnap();syncUI(true);}
+$('pBoss').addEventListener('click',()=>{if(state!=='play')return;paused=false;if(stage==='intro')setStage('fight');phaseT=env==='dirt'?CHASE_DUR-1:PHASE_DUR;if(env!=='dirt')enemies=[];syncUI(true);});
+$('pNext').addEventListener('click',()=>{if(state!=='play')return;if(phase>=ENVS.length-1){paused=false;clearField();finish(true);syncUI(true);}else jumpPhase(phase+1);});
+addEventListener('hashchange',checkTest);
+checkTest();
 function tryStart(){
  initAudio();
  const n=cleanName(nomeEl.value);
  if(n.length<2){nerr.textContent='Digite um nome com pelo menos 2 letras.';startEl.hidden=false;rankOpen=false;rankEl.hidden=true;nomeEl.focus();return;}
  nerr.textContent='';myName=n;nomeEl.value=n;save('lg_nome',n);nomeEl.blur();
- rankOpen=false;sent=false;fimDone=false;rankData=null;startGame();syncUI(true);
+ rankOpen=false;sent=false;fimDone=false;rankData=null;startGame();if(testMode&&testPhase>0)jumpPhase(testPhase);syncUI(true);
 }
 function fmt(n){return Number(n).toLocaleString('pt-BR');}
 function renderRank(){
@@ -948,11 +987,11 @@ function syncUI(force){
  if(state==='menu'){if(!rankOpen){startEl.hidden=false;rankEl.hidden=true;}}
  else if(state==='win'&&!fimDone){
   startEl.hidden=true;rankEl.hidden=true;fimEl.hidden=false;
-  if(!sent){sent=true;fetchRank({nome:myName,pontos:score,fase:phase+1,venceu:true,heroi:hero.nome});}
+  if(!sent){sent=true;if(testMode){fetchRank(null).then(()=>{rmsg.textContent='Modo teste: esta partida não entra no ranking.';});}else fetchRank({nome:myName,pontos:score,fase:phase+1,venceu:true,heroi:hero.nome});}
  }
  else if(state==='over'||state==='win'){
   fimEl.hidden=true;startEl.hidden=true;rankEl.hidden=false;rankEl.style.setProperty('--rt','34vh');againBtn.hidden=false;rclose.hidden=false;rclose.textContent='Trocar de gafanhotão';
-  if(!sent){sent=true;fetchRank({nome:myName,pontos:score,fase:phase+1,venceu:state==='win',heroi:hero.nome});}
+  if(!sent){sent=true;if(testMode){fetchRank(null).then(()=>{rmsg.textContent='Modo teste: esta partida não entra no ranking.';});}else fetchRank({nome:myName,pontos:score,fase:phase+1,venceu:state==='win',heroi:hero.nome});}
  }else{startEl.hidden=true;rankEl.hidden=true;}
 }
 cv.addEventListener('pointerdown',e=>{e.preventDefault();dragging=true;lpx=e.clientX;lpy=e.clientY;primary();});
@@ -1080,6 +1119,7 @@ function killEnemy(e){
 }
 function hurt(){
  const p=player;if(p.inv>0||p.shield>0||state!=='play')return;
+ if(testMode&&testGod){p.inv=.8;redT=.2;shake=8;sfx('hurt');return;}
  p.hp--;p.inv=1.8;p.wlv=Math.max(1,p.wlv-1);shake=14;redT=.35;sfx('hurt');vib(90);combo=0;
  ebs=ebs.filter(b=>d2(b.x,b.y,p.x,p.y)>(150*S)**2);
  if(p.hp<=0)gameOver();
