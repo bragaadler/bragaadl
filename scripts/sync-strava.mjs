@@ -98,7 +98,12 @@ async function parciais(tudo, access) {
     if (!res.ok) { console.warn('Parciais: falha em ' + r.id + ' (' + res.status + ')'); continue; }
     const a = await res.json();
     const km = (a.laps || []).length > 1 && (a.laps || []).every(x => Math.abs(x.distance - 1000) < 30 || x === a.laps[a.laps.length - 1]) ? a.laps : (a.splits_metric || []);
-    const sp = km.filter(x => x.distance > 50).map(x => ({ d: Math.round(x.distance), s: x.elapsed_time, fc: x.average_heartrate ? Math.round(x.average_heartrate) : null }));
+    const sm = a.splits_metric || [];
+    const sp = km.filter(x => x.distance > 50).map((x, i) => {
+      // elevação líquida do km (sobe +, desce −), dos splits por km do Strava
+      const el = sm[i] && sm[i].elevation_difference != null ? Math.round(sm[i].elevation_difference * 10) / 10 : null;
+      return { d: Math.round(x.distance), s: x.elapsed_time, fc: x.average_heartrate ? Math.round(x.average_heartrate) : null, el };
+    });
     if (!sp.length) continue;
     P[r.id] = sp; n++;
   }

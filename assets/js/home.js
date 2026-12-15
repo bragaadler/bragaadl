@@ -102,11 +102,12 @@ const drawProva = () => {
     const sp = SPL[q.id];
     if (sp && sp.length) {
       const hd = el('div', 'lbl', 'Parciais por km', box); hd.style.margin = '24px 0 6px';
-      const t = el('table', 'spl', null, box); const th = el('tr', null, null, el('thead', null, null, t)); ['Km', 'Pace', '', 'FC'].forEach(x => el('th', null, x, th));
+      const t = el('table', 'spl', null, box); const th = el('tr', null, null, el('thead', null, null, t)); ['Km', 'Pace', '', 'Elev.', 'FC'].forEach(x => el('th', null, x, th));
       const tb = el('tbody', null, null, t); const paces = sp.map(x => x.s / x.d * 1000); const fast = d3.min(paces), slow = d3.max(paces);
       sp.forEach((x, i) => { const tr = el('tr', null, null, tb); const p = paces[i];
         el('td', null, x.d < 999 ? br(x.d / 1000, 2) : String(i + 1), tr); const tp = el('td', 'pc', mmss(p), tr); if (p === fast) tp.style.color = 'var(--acc2)';
         const tdb = el('td', 'bw', null, tr); const bar = el('i', null, null, tdb); bar.style.width = (40 + 60 * (slow - p) / Math.max(1, slow - fast)) + '%';
+        el('td', 'el', x.el == null ? '—' : (x.el > 0 ? '+' : x.el < 0 ? '−' : '') + br(Math.abs(x.el), 1) + ' m', tr);
         el('td', 'fc', x.fc ? String(x.fc) : '—', tr); });
     }
     return;
