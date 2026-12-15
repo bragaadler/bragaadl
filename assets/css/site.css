@@ -487,3 +487,6 @@ table.spl td.fc{width:44px;text-align:right;color:var(--mu)}
 }
 .sub.just{text-align:justify}
 .foot .socials{justify-content:center}
+.watch .lbl{white-space:nowrap}
+.watch .v{white-space:nowrap}
+@media (max-width:600px){.watch div{padding:12px 10px}.watch .lbl{letter-spacing:.08em}table.t td:nth-child(3){white-space:normal;min-width:0}#t-not td,#t-not~* th,.t th{padding-left:8px;padding-right:8px}#t-not td:first-child{font-size:13px}}
