@@ -5,6 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const FILE = new URL('../data/atividades.json', import.meta.url);
 const CALOR = new URL('../data/calor-base.json', import.meta.url);
+const PARC = new URL('../data/parciais.json', import.meta.url);
 const { STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN } = process.env;
 if (!STRAVA_CLIENT_ID || !STRAVA_CLIENT_SECRET || !STRAVA_REFRESH_TOKEN) {
   console.log('Strava ainda não configurado (faltam os segredos STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET ou STRAVA_REFRESH_TOKEN). Nada a fazer.');
@@ -63,21 +64,48 @@ const main = async () => {
   // volta 3 dias para pegar atividades enviadas com atraso
   const after = Math.floor(new Date(ultima + 'T00:00:00Z').getTime() / 1000) - 3 * 86400;
   const access = await token();
-  const novas = [], brutas = [];
+  const novas = [], brutas = []; let mudou = false;
   for (let page = 1; page < 20; page++) {
     const r = await fetch(`https://www.strava.com/api/v3/athlete/activities?after=${after}&per_page=100&page=${page}`, { headers: { Authorization: 'Bearer ' + access } });
     if (!r.ok) throw new Error('Falha ao listar atividades: ' + r.status + ' ' + await r.text());
     const lote = await r.json();
     if (!lote.length) break;
-    lote.forEach(a => { const l = linha(a); if (l && !ids.has(l.id)) { novas.push(l); ids.add(l.id); brutas.push([a, l]); } });
+    lote.forEach(a => {
+      const l = linha(a); if (!l) return;
+      if (!ids.has(l.id)) { novas.push(l); ids.add(l.id); brutas.push([a, l]); return; }
+      // já existe: atualiza nome e marcação de prova (o atleta pode renomear ou marcar como prova depois)
+      const i = atual.findIndex(r => r.id === l.id);
+      if (i >= 0 && (atual[i].nome !== l.nome || atual[i].prova !== l.prova)) { atual[i].nome = l.nome; atual[i].prova = l.prova; mudou = true; }
+    });
     if (lote.length < 100) break;
   }
-  if (!novas.length) { console.log('Nenhuma atividade nova.'); return; }
-  await calorBase(brutas);
   const tudo = atual.concat(novas).sort((x, y) => (x.data + x.hora).localeCompare(y.data + y.hora));
-  await writeFile(FILE, JSON.stringify(tudo));
-  console.log(`${novas.length} atividade(s) nova(s). Total: ${tudo.length}. Mais recente: ${tudo[tudo.length - 1].data}.`);
+  if (novas.length || mudou) await writeFile(FILE, JSON.stringify(tudo));
+  if (novas.length) { await calorBase(brutas); console.log(`${novas.length} atividade(s) nova(s). Total: ${tudo.length}. Mais recente: ${tudo[tudo.length - 1].data}.`); }
+  else console.log('Nenhuma atividade nova.' + (mudou ? ' Nomes/provas atualizados.' : ''));
+  await parciais(tudo, access);
 };
+
+// Parciais por km das corridas marcadas como prova (data/parciais.json), para o cartão da prova no site.
+async function parciais(tudo, access) {
+  let P = {};
+  try { P = JSON.parse(await readFile(PARC, 'utf8')); } catch { }
+  const limite = new Date(Date.now() - 45 * 86400e3).toISOString().slice(0, 10);
+  const faltam = tudo.filter(r => r.prova && r.esporte === 'Corrida' && r.data >= limite && !P[r.id]);
+  let n = 0;
+  for (const r of faltam) {
+    const res = await fetch(`https://www.strava.com/api/v3/activities/${r.id}`, { headers: { Authorization: 'Bearer ' + access } });
+    if (!res.ok) { console.warn('Parciais: falha em ' + r.id + ' (' + res.status + ')'); continue; }
+    const a = await res.json();
+    const km = (a.laps || []).length > 1 && (a.laps || []).every(x => Math.abs(x.distance - 1000) < 30 || x === a.laps[a.laps.length - 1]) ? a.laps : (a.splits_metric || []);
+    const sp = km.filter(x => x.distance > 50).map(x => ({ d: Math.round(x.distance), s: x.elapsed_time, fc: x.average_heartrate ? Math.round(x.average_heartrate) : null }));
+    if (!sp.length) continue;
+    P[r.id] = sp; n++;
+  }
+  if (!n) return;
+  await writeFile(PARC, JSON.stringify(P));
+  console.log(n + ' prova(s) com parciais adicionadas.');
+}
 
 // Acrescenta os treinos ao ar livre em data/calor-base.json, para o clima ser calculado (scripts/clima.mjs).
 // Natação sem GPS = piscina descoberta em Ananindeua.
