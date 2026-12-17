@@ -2,7 +2,7 @@ name: Sincronizar Strava
 
 on:
   schedule:
-    - cron: '0 15 * * *'   # todo dia às 12:00 (horário de Brasília)
+    - cron: '41 14 * * *'  # todo dia às 11:41 (Brasília); fora da hora cheia o GitHub atrasa menos, então cai perto do meio-dia
   workflow_dispatch:        # botão "Run workflow" para rodar na hora
   push:                     # roda também quando o próprio sincronizador muda
     paths: ['.github/workflows/sync.yml', 'scripts/sync-strava.mjs']
