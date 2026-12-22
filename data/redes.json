@@ -1,12 +1,12 @@
 {
- "atualizado": "2026-12-21",
- "de": "2026-09-22",
- "ate": "2026-12-21",
+ "atualizado": "2026-12-22",
+ "de": "2026-09-23",
+ "ate": "2026-12-22",
  "ig": {
-  "seg": 1575,
-  "views": 44531,
-  "top": 14335,
-  "posts": 13,
+  "seg": 1588,
+  "views": 38747,
+  "top": 14338,
+  "posts": 12,
   "views_conta": 288394,
   "alcance": 35535,
   "views_reels_90d": 38000,
@@ -15,9 +15,9 @@
   "conta_ate": "2026-12-03"
  },
  "tk": {
-  "seg": 203,
-  "views": 8024,
-  "posts": 13,
+  "seg": 207,
+  "views": 8583,
+  "posts": 14,
   "views_painel": 65200,
   "painel_de": "2025-12-04",
   "painel_ate": "2026-12-03",
@@ -25,8 +25,8 @@
  },
  "yt": {
   "seg": 98,
-  "views": 9940,
-  "views_canal": 45651,
+  "views": 9943,
+  "views_canal": 45654,
   "canal_base": 44400,
   "canal_base_ate": "2026-12-03",
   "horas": 1200
