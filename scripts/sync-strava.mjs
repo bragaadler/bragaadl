@@ -52,6 +52,7 @@ const linha = a => {
     vel_kmh: vel ? Math.round(vel * 3.6 * 100) / 100 : null,
     pace_s: esporte === 'Corrida' && vel ? Math.round(1000 / vel) : esporte === 'Natação' && vel ? Math.round(100 / vel) : null,
     fc_media: a.average_heartrate ? Math.round(a.average_heartrate) : null,
+    w: esporte === 'Bike' && a.device_watts && a.average_watts ? Math.round(a.average_watts) : null,
     tss: null,
     prova: a.workout_type === 1 || a.workout_type === 11
   };
@@ -83,8 +84,25 @@ const main = async () => {
   if (novas.length || mudou) await writeFile(FILE, JSON.stringify(tudo));
   if (novas.length) { await calorBase(brutas); console.log(`${novas.length} atividade(s) nova(s). Total: ${tudo.length}. Mais recente: ${tudo[tudo.length - 1].data}.`); }
   else console.log('Nenhuma atividade nova.' + (mudou ? ' Nomes/provas atualizados.' : ''));
+  await potencia(tudo, access);
   await parciais(tudo, access);
 };
+
+// Potência média (só com medidor de potência: rolo/power meter). Preenche uma vez as bikes antigas que ainda não têm o campo.
+async function potencia(tudo, access) {
+  const falta = tudo.filter(r => r.esporte === 'Bike' && !('w' in r));
+  if (!falta.length) return;
+  const idx = new Map(tudo.map(r => [r.id, r]));
+  for (let page = 1; page <= 40; page++) {
+    const res = await fetch(`https://www.strava.com/api/v3/athlete/activities?per_page=200&page=${page}`, { headers: { Authorization: 'Bearer ' + access } });
+    if (!res.ok) { console.warn('Potência: falha na página ' + page + ' (' + res.status + ')'); return; }
+    const lote = await res.json(); if (!lote.length) break;
+    lote.forEach(a => { const r = idx.get(String(a.id)); if (r && r.esporte === 'Bike') r.w = a.device_watts && a.average_watts ? Math.round(a.average_watts) : null; });
+  }
+  tudo.forEach(r => { if (r.esporte === 'Bike' && !('w' in r)) r.w = null; });
+  await writeFile(FILE, JSON.stringify(tudo));
+  console.log('Potência média preenchida em ' + tudo.filter(r => r.w).length + ' pedais.');
+}
 
 // Parciais por km das corridas marcadas como prova (data/parciais.json), para o cartão da prova no site.
 async function parciais(tudo, access) {

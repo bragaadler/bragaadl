@@ -251,7 +251,7 @@ const recentes = () => {
   rows.slice(0, st.lim).forEach(r => {
     const row = el('div', 'act', null, list); const ic = el('div', 'ico', AB3[r.esporte] || '—', row); ic.style.color = C[r.esporte];
     const mid = el('div', null, null, row); mid.style.minWidth = '0'; el('div', 'nm', r.nome, mid);
-    el('div', 'sb', DS[new Date(r.data + 'T12:00').getDay()] + ' ' + dbr(r.data).slice(0, 5) + (r.hora ? ' · ' + r.hora : '') + (ritmo(r) !== '—' ? ' · ' + ritmo(r) : '') + (r.fc_media ? ' · ' + r.fc_media + ' bpm' : ''), mid);
+    el('div', 'sb', DS[new Date(r.data + 'T12:00').getDay()] + ' ' + dbr(r.data).slice(0, 5) + (r.hora ? ' · ' + r.hora : '') + (ritmo(r) !== '—' ? ' · ' + ritmo(r) : '') + (r.w ? ' · ' + r.w + ' W' : '') + (r.fc_media ? ' · ' + r.fc_media + ' bpm' : ''), mid);
     const rt = el('div', 'r', null, row); el('div', null, dist(r), rt); const b2 = el('div', null, hms(r.tempo_min), rt); b2.style.color = 'var(--mu)';
     row.classList.add('clk'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-expanded', String(st.aberto === r.id));
     const abrir = () => { st.aberto = st.aberto === r.id ? null : r.id; recentes(); };
@@ -259,13 +259,25 @@ const recentes = () => {
     if (st.aberto === r.id) { row.classList.add('open'); detalhe(r, list); }
   });
 };
+// abre um treino específico na lista de Treinos (usado pelos recordes de calor)
+const abrirTreino = (id, data) => {
+  st.per = 'custom'; st.de = st.ate = data; st.tesp = ''; st.lim = 40; st.aberto = id;
+  ['f-de', 'f-ate'].forEach(k => { const i = document.getElementById(k); if (i) i.value = data; });
+  ['f-mes', 'f-ano'].forEach(k => { const i = document.getElementById(k); if (i) i.value = ''; });
+  document.querySelectorAll('#tabs-per .tab').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  document.querySelectorAll('#tabs-tesp .tab').forEach(b => b.setAttribute('aria-pressed', String(!b.dataset.v)));
+  recentes();
+  const alvo = document.querySelector('#r-list .act.open') || document.getElementById('treinos');
+  alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
 const detalhe = (r, list) => {
   const box = el('div', 'act-det', null, list);
   const dia = new Date(r.data + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
   el('div', 'act-t', r.nome, box);
   el('div', 'act-s', dia + (r.hora ? ' · ' + r.hora : '') + (r.local ? ' · ' + r.local.replace(', Brazil', '') : '') + (r.indoor ? ' · indoor' : ''), box);
   const vel = r.esporte === 'Corrida' ? ['Ritmo médio', r.pace_s ? mmss(r.pace_s) + '/km' : '—'] : r.esporte === 'Natação' ? ['Ritmo médio', r.pace_s ? mmss(r.pace_s) + '/100m' : '—'] : ['Velocidade média', r.vel_kmh ? br(r.vel_kmh, 1) + ' km/h' : '—'];
-  const kv = [['Esporte', r.esporte + (r.tipo && r.tipo !== 'Run' && r.tipo !== 'Ride' && r.tipo !== 'Swim' ? ' · ' + r.tipo : '')], ['Distância', r.esporte === 'Força' ? '—' : r.esporte === 'Natação' ? br(r.dist_km * 1000, 0) + ' m' : br(r.dist_km, 2) + ' km'], ['Tempo em movimento', hms(r.tempo_min)], vel, ['Elevação', r.elev_m ? br(r.elev_m, 0) + ' m' : '—'], ['FC média', r.fc_media ? r.fc_media + ' bpm' : '—']];
+  const kv = [['Esporte', r.esporte + (r.tipo && r.tipo !== 'Run' && r.tipo !== 'Ride' && r.tipo !== 'Swim' ? ' · ' + r.tipo : '')], ['Distância', r.esporte === 'Força' ? '—' : r.esporte === 'Natação' ? br(r.dist_km * 1000, 0) + ' m' : br(r.dist_km, 2) + ' km'], ['Tempo em movimento', hms(r.tempo_min)], vel, ...(r.w ? [['Potência média', r.w + ' W']] : []), ...(r.indoor && !r.elev_m && r.w ? [] : [['Elevação', r.elev_m ? br(r.elev_m, 0) + ' m' : '—']]), ['FC média', r.fc_media ? r.fc_media + ' bpm' : '—']];
   const g = el('div', 'act-g', null, box);
   kv.forEach(([k, v]) => { const c = el('div', null, null, g); el('div', 'lbl', k, c); el('div', 'v', v, c); });
   const sp = SPL[r.id];
@@ -301,14 +313,15 @@ const calor = cal => {
     el('span', 'cm-s', br(v.s, 1) + ' °C', row); el('span', 'cm-u', br(v.u, 0) + '%', row);
   });
   const hot = document.getElementById('c-hot'); hot.replaceChildren();
-  const card = (t, v, sb) => { const c = el('div', null, null, hot); el('div', 'lbl', t, c); el('div', 'v', v, c); el('div', 'sb', sb, c); };
+  const card = (t, v, sb, r) => { const c = el('div', null, null, hot); el('div', 'lbl', t, c); el('div', 'v', v, c); el('div', 'sb', sb, c);
+    if (r) { const a = el('a', 'hot-lk', 'Ver dados do treino →', c); a.href = '#treinos'; a.addEventListener('click', e => { e.preventDefault(); abrirTreino(r.id, r.data); }); } };
   const desc = r => `${r.esporte} de ${br(r.km, r.km < 10 ? 1 : 0)} km · ${dbr(r.data)} · ${r.hora}`;
   const longos = comFim.filter(r => r.esporte === 'Corrida' && r.km >= 15);
   if (longos.length) card('Longões de corrida (15 km ou mais)', `${br(m(longos, 'si'), 1)} °C na largada → ${br(m(longos, 'sf'), 1)} °C no fim`, `Sensação térmica média em ${longos.length} longões`);
   const pico = R.filter(r => r.km >= 5).reduce((a, b) => (b.sx > a.sx ? b : a));
-  card('Treino mais quente', br(pico.sx, 1) + ' °C de sensação no pico', desc(pico));
+  card('Treino mais quente', br(pico.sx, 1) + ' °C de sensação no pico', desc(pico), pico);
   const lq = R.filter(r => r.esporte === 'Corrida' && r.km >= 15);
-  if (lq.length) { const x = lq.reduce((a, b) => (b.sm > a.sm ? b : a)); card('Longão mais quente', br(x.sm, 1) + ' °C de sensação média', desc(x)); }
+  if (lq.length) { const x = lq.reduce((a, b) => (b.sm > a.sm ? b : a)); card('Longão mais quente', br(x.sm, 1) + ' °C de sensação média', desc(x), x); }
 };
 
 // ---------- diário rumo a 2027 ----------
