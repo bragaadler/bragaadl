@@ -497,3 +497,10 @@ table.spl th:nth-child(4),table.spl th:nth-child(5){text-align:right}
 /* portfólio: foto do topo (larga no computador, vertical no celular) */
 .pg-hero img.bg[src*="pf-hero"]{object-position:66% 50%}
 @media (max-width:900px){.pg-hero img.bg[src*="pf-hero"]{object-position:50% 42%}}
+table.vol{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:14px;margin-top:6px}
+table.vol th{font-size:10px;letter-spacing:.16em;color:var(--mu);font-weight:400;text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln2);text-transform:uppercase}
+table.vol td{padding:9px 6px;border-bottom:1px solid var(--ln)}
+table.vol td.n{width:40px;color:var(--mu)}
+table.vol td.t{font-weight:700;color:var(--tx)}
+table.vol td.w.hi{color:var(--acc);font-weight:700}
+table.vol td.v{color:var(--mu)}

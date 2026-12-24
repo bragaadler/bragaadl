@@ -1,7 +1,7 @@
 (() => {
 const { C, AB3, br, mmss, hms, hm, sec, fmtS, dbr, iso, hoje, ritmo, dist, el, tip, mov, load } = AB;
 const st = { aba: 'provas', mais: false, sel: null, esp: '', hm: '365', per: 'semana', de: '', ate: '', lim: 40, tesp: '', aberto: null };
-let A = [], P = [], SPL = {};
+let A = [], P = [], SPL = {}, VOL = {};
 
 AB.nav(); AB.reveal(); AB.countdown('#meta'); AB.socials(document.getElementById('hero-socials'));
 
@@ -286,6 +286,16 @@ const detalhe = (r, list) => {
     const t = el('table', 'spl', null, box), tb = el('tbody', null, null, t);
     sp.forEach((s, i) => { const tr = el('tr', null, null, tb); el('td', null, 'km ' + (i + 1), tr); el('td', null, mmss(s.s / ((s.d || 1000) / 1000)) + '/km', tr); el('td', null, s.fc ? s.fc + ' bpm' : '', tr); });
   }
+  const vl = VOL[r.id];
+  if (vl && vl.length) {
+    el('div', 'lbl', 'Blocos do treino', box).style.marginTop = '16px';
+    const fmtT = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + 'h' + String(m).padStart(2, '0') + "'" : m + "'") + (x ? String(x).padStart(2, '0') + '"' : ''); };
+    const t = el('table', 'vol', null, box), th = el('tr', null, null, el('thead', null, null, t)), tb = el('tbody', null, null, t);
+    ['#', 'Tempo', 'Potência', 'Velocidade'].forEach(x => el('th', null, x, th));
+    const wmax = Math.max(...vl.map(x => x.w || 0));
+    vl.forEach((x, i) => { const tr = el('tr', null, null, tb); el('td', 'n', String(i + 1).padStart(2, '0'), tr); el('td', 't', fmtT(x.t), tr);
+      const tw = el('td', 'w' + (x.w && x.w >= wmax * 0.9 ? ' hi' : ''), x.w ? x.w + ' W' : '—', tr); el('td', 'v', x.v ? br(x.v, 1) + ' km/h' : '—', tr); });
+  }
   const a = el('a', 'act-lk', 'Ver no Strava →', box); a.href = 'https://www.strava.com/activities/' + r.id; a.target = '_blank'; a.rel = 'noopener';
 };
 
@@ -393,8 +403,8 @@ const rua = () => {
 };
 
 // ---------- início ----------
-Promise.all([load('data/atividades.json'), load('data/provas.json'), load('data/parciais.json').catch(() => ({})), load('data/calor.json').catch(() => [])]).then(([a, p, sp, cal]) => {
-  A = a; P = p; SPL = sp; setTimeout(() => calor(cal), 0); st.sel = (P.find(x => x.prova === 'Ironman Brasil 2026') || P[P.length - 1]).data;
+Promise.all([load('data/atividades.json'), load('data/provas.json'), load('data/parciais.json').catch(() => ({})), load('data/calor.json').catch(() => []), load('data/voltas.json').catch(() => ({}))]).then(([a, p, sp, cal, vo]) => {
+  A = a; P = p; SPL = sp; VOL = vo || {}; setTimeout(() => calor(cal), 0); st.sel = (P.find(x => x.prova === 'Ironman Brasil 2026') || P[P.length - 1]).data;
   const ultima = A[A.length - 1].data; AB.footer(ultima); AB.syncLabel(ultima);
   st.sel = notaveis()[0].k;
   heroi(); meta(); diario(); drawNot(); drawProva(); recentes();

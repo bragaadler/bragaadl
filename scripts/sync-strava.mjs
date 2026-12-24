@@ -6,6 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const FILE = new URL('../data/atividades.json', import.meta.url);
 const CALOR = new URL('../data/calor-base.json', import.meta.url);
 const PARC = new URL('../data/parciais.json', import.meta.url);
+const VOLT = new URL('../data/voltas.json', import.meta.url);
 const { STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN } = process.env;
 if (!STRAVA_CLIENT_ID || !STRAVA_CLIENT_SECRET || !STRAVA_REFRESH_TOKEN) {
   console.log('Strava ainda não configurado (faltam os segredos STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET ou STRAVA_REFRESH_TOKEN). Nada a fazer.');
@@ -86,7 +87,27 @@ const main = async () => {
   else console.log('Nenhuma atividade nova.' + (mudou ? ' Nomes/provas atualizados.' : ''));
   await potencia(tudo, access);
   await parciais(tudo, access);
+  await voltas(tudo, access);
 };
+
+// Voltas (laps) dos treinos estruturados no rolo: tempo, potência e velocidade de cada bloco (data/voltas.json).
+async function voltas(tudo, access) {
+  let V = {};
+  try { V = JSON.parse(await readFile(VOLT, 'utf8')); } catch { }
+  const limite = new Date(Date.now() - 180 * 86400e3).toISOString().slice(0, 10);
+  const faltam = tudo.filter(r => r.esporte === 'Bike' && r.indoor && /workout/i.test(r.nome || '') && r.data >= limite && !V[r.id]).slice(-60);
+  let n = 0;
+  for (const r of faltam) {
+    const res = await fetch(`https://www.strava.com/api/v3/activities/${r.id}/laps`, { headers: { Authorization: 'Bearer ' + access } });
+    if (!res.ok) { console.warn('Voltas: falha em ' + r.id + ' (' + res.status + ')'); if (res.status === 429) break; continue; }
+    const laps = await res.json();
+    const lv = laps.filter(l => l.elapsed_time >= 5).map(l => ({ t: l.elapsed_time, w: l.average_watts ? Math.round(l.average_watts) : null, v: l.average_speed ? Math.round(l.average_speed * 36) / 10 : null }));
+    V[r.id] = lv.length > 1 ? lv : []; n++;
+  }
+  if (!n) return;
+  await writeFile(VOLT, JSON.stringify(V));
+  console.log(n + ' treino(s) de rolo com voltas adicionadas.');
+}
 
 // Potência média (só com medidor de potência: rolo/power meter). Preenche uma vez as bikes antigas que ainda não têm o campo.
 async function potencia(tudo, access) {
