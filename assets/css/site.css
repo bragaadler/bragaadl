@@ -494,18 +494,6 @@ table.spl td.el{width:64px;text-align:right;color:var(--mu);white-space:nowrap}
 table.spl th:nth-child(4),table.spl th:nth-child(5){text-align:right}
 .hot .hot-lk{display:inline-block;margin-top:10px;font-size:13px;color:var(--acc);text-decoration:none;border-bottom:1px solid currentColor}
 .hot .hot-lk:hover{opacity:.8}
-/* portfólio: foto vertical no topo */
-.pg-hero.vert img.bg{object-position:50% 50%}
-@media (min-width:901px){
-  .pg-hero.vert{min-height:calc(92vh - 65px);align-items:center}
-  .pg-hero.vert img.bg{left:auto;right:0;width:min(50%,720px)}
-  .pg-hero.vert::after{background:linear-gradient(90deg,var(--bg) 0%,var(--bg) 45%,rgba(7,9,12,.55) 62%,rgba(7,9,12,0) 80%),linear-gradient(180deg,rgba(7,9,12,0) 70%,rgba(7,9,12,.9) 100%)}
-  .pg-hero.vert .in{padding-bottom:0}
-  .pg-hero.vert .in>*{max-width:min(560px,48%)}
-}
-@media (max-width:900px){
-  .pg-hero.vert{display:block;min-height:0}
-  .pg-hero.vert img.bg{position:relative;height:auto;display:block;-webkit-mask-image:linear-gradient(180deg,#000 90%,transparent 100%);mask-image:linear-gradient(180deg,#000 90%,transparent 100%)}
-  .pg-hero.vert::after{display:none}
-  .pg-hero.vert .in{padding-top:28px}
-}
+/* portfólio: foto do topo (larga no computador, vertical no celular) */
+.pg-hero img.bg[src*="pf-hero"]{object-position:66% 50%}
+@media (max-width:900px){.pg-hero img.bg[src*="pf-hero"]{object-position:50% 42%}}
